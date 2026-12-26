@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+blockblast/_engine.so
+blockblast/_engine.dylib
+blockblast-runs/
+.pytest_cache/
+/node_modules/
+/Game-51.mp4

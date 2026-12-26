@@ -1,0 +1,277 @@
+// End-to-end check for the standalone HTML, with the browser offline.
+// Use the optional Playwright setup in media/README.md.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright-core');
+const replay = require('../docs/data/replay.json');
+const { pieces } = require('../docs/data/pieces.json');
+const moments = require('../docs/data/moments.json');
+const screenshots = require('./screens/expected.json');
+
+async function check(page) {
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url())) errors.push('Unexpected network request');
+  });
+  page.setDefaultTimeout(15000);
+  await page.goto(pathToFileURL(path.resolve(process.argv[2])).href);
+  await page.waitForSelector('canvas#matrix');
+  await page.waitForFunction(() => document.getElementById('scrub').hasAttribute('aria-valuetext'));
+  assert.equal(await page.inputValue('#clip'), moments[0].id);
+  assert.equal(await page.isVisible('#follow'), false);
+  await page.waitForSelector('#riseLine[d]');
+  assert.match(await page.innerText('#datedLead'), /1\.2 million/);
+  assert.doesNotMatch(await page.innerText('.mast'), /solver/i);
+  assert.ok((await page.locator('#matrix').boundingBox()).y < (await page.locator('.rise').boundingBox()).y);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.match(await page.innerText('#riseRead'), /Dec 3 · ≈141\.79T/);
+  assert.match(await page.innerText('#riseNote'), /stopped the experiments/);
+  const milestones = page.locator('.axis button');
+  assert.equal(await milestones.count(), 4);
+  for (const [i, label] of ['Nov 11','Nov 22','Dec 3','Dec 24'].entries()) {
+    const button = milestones.nth(i);
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.axis [aria-pressed="true"]').count(), 1);
+    assert.ok((await page.innerText('#riseRead')).startsWith(label + ' · '));
+    assert.equal(await page.innerText('#riseNote'), await button.getAttribute('data-note'));
+  }
+  assert.match(await page.innerText('#riseRead'), /Dec 24 · 524\.51T/);
+  await page.locator('#riseSeek').press('Home');
+  assert.match(await page.innerText('#riseRead'), /Nov 10/);
+  const start = await page.innerText('#riseRead');
+  await page.locator('#riseSeek').press('ArrowRight');
+  assert.notEqual(await page.innerText('#riseRead'), start);
+  await page.locator('#riseSeek').click();
+  assert.match(await page.innerText('#riseRead'), /Dec 2/);
+  await page.locator('#riseSeek').press('End');
+  assert.match(await page.innerText('#riseRead'), /Dec 24 · 524\.51T/);
+  assert.equal(await page.isVisible('#home'), true);
+  const mast = () => page.locator('.mast, .wordmark, .mast nav').evaluateAll(
+    els => els.map(el => [el.innerText, el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]));
+  const homeMast = await mast();
+  assert.equal(await page.locator('.calendar, #months').count(), 0);
+  assert.match(await page.innerText('.relay'), /12 weeks/i);
+  assert.match(await page.innerText('.relay'), /over 300 tasks/);
+  assert.deepEqual(await page.locator('.relay .pair').evaluateAll(pairs => pairs.map(pair => pair.children.length)), [2, 2]);
+  assert.equal(await page.locator('.relay-map').evaluate(el => getComputedStyle(el.querySelector('p'), '::before').animationName), 'none');
+  assert.match(await page.innerText('.kinetic'), /Redrawn from the phone’s move log/);
+  assert.doesNotMatch(await page.innerText('#home'), /first 50 combined/);
+  assert.equal(await page.locator('.backstory, #home [href="#clear"]').count(), 0);
+  assert.deepEqual(await page.locator('.mast nav a').evaluateAll(els => els.map(a => a.hash)), ['#home', '#code']);
+  assert.equal(await page.locator('#report, a[href="#report"], a[href$=".pdf"]').count(), 0);
+  await page.click('#home [href="#code"]');
+  await page.waitForSelector('#code');
+  assert.equal(await page.getAttribute('.mast [aria-current]', 'href'), '#code');
+  assert.deepEqual(await mast(), homeMast);
+  // An old screenshot bookmark should still open the same image.
+  await page.evaluate(() => { location.hash = 'clear'; });
+  await page.waitForSelector('#photo[open]');
+  assert.match(await page.innerText('#photoDate'), /Dec 9/);
+  assert.equal(await page.isVisible('#watchAfter'), false);
+  assert.equal(await page.getAttribute('#saveProof', 'download'), 'Game-51-Dec-9.png');
+  await page.locator('#zoom img').evaluate(img => img.decode());
+  assert.equal(await page.evaluate(() => document.querySelector('#zoom img').naturalWidth), 1080);
+  await page.click('#closePhoto');
+  await page.waitForFunction(() => location.hash === '#home');
+  await page.click('.score-strip');
+  assert.match(await page.innerText('#photoDate'), /Dec 24/);
+  assert.equal(await page.evaluate(() => document.querySelector('#zoom img').src === document.querySelector('#game51Proof').src), true);
+  assert.equal(await page.isVisible('#photo[open]'), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#home'), true);
+
+  // The phone image leads into the matching board, independent of the
+  // highlight, speed, motion preference or scrub position on entry.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.click('#slow');
+    await page.click('#step');
+    await page.click('.score-strip');
+    await page.locator('#zoom img').evaluate(img => img.decode());
+    // Capture the first frame synchronously, before the opening hold expires.
+    const initialBoard = await page.evaluate(() => {
+      document.querySelector('#watchAfter').click();
+      const art = document.querySelector('#matrix').getContext('2d');
+      const pixels = art.getImageData(0, 0, 1080, 1080).data;
+      let board = 0n;
+      for (let i = 0; i < 64; i++) {
+        const offset = 4 * ((115 + 120 * (i >> 3)) * 1080 + 120 + 120 * (i % 8));
+        if (Math.max(...pixels.slice(offset, offset + 3)) > 170) board |= 1n << BigInt(i);
+      }
+      return board.toString();
+    });
+    assert.equal(initialBoard, String(replay[0].board));
+    assert.equal(await page.isVisible('#photo[open]'), false);
+    assert.equal(await page.inputValue('#clip'), 'replay');
+    assert.equal(await page.getAttribute('#scrub', 'max'), String(replay.length * 3));
+    assert.equal(await page.inputValue('#scrub'), '1');
+    assert.equal(await page.innerText('#slow'), '1×');
+    assert.equal(await page.getAttribute('#play','aria-label'), 'Pause replay');
+    assert.equal(await page.locator('#solveTray').evaluate(link => link.hash), '#position/1');
+    assert.ok(await page.evaluate(() => {
+      const rect = document.getElementById('matrix').getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= innerHeight;
+    }));
+    await page.click('#play');
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const moment of moments) {
+    await page.selectOption('#clip', moment.id);
+    await page.waitForFunction((label) => document.querySelector('#replayNote').textContent===label, moment.caption);
+    assert.equal(await page.getAttribute('#scrub','max'), String(moment.trays.length*3));
+    await page.click('#solveTray');
+    await page.waitForSelector('#solverMoves strong');
+    assert.equal(await page.isVisible('#dropzone'), false);
+    assert.equal(await page.isVisible('#solveAgain'), false);
+    assert.match(await page.innerText('#solverMoves'), /Piece/);
+    assert.equal(await page.inputValue('#comboInput'), String(moment.trays[0].combo0));
+    await page.click('.wordmark');
+    await page.waitForSelector('#home');
+  }
+  await page.selectOption('#clip', 'replay');
+  await page.waitForFunction(() => document.querySelector('#scrub').max==='54');
+  assert.equal(await page.innerText('#slow'), '1×');
+  assert.equal(await page.getAttribute('#slow', 'aria-pressed'), 'false');
+  await page.click('#slow');
+  assert.equal(await page.innerText('#slow'), '0.2×');
+  assert.equal(await page.getAttribute('#slow', 'aria-pressed'), 'true');
+  await page.click('#slow');
+  assert.equal(await page.innerText('#slow'), '1×');
+  assert.equal(await page.getAttribute('#play', 'aria-label'), 'Play replay');
+  // Sample either side of each down event with a deterministic animation clock.
+  const times = replay.flatMap((tray) => tray.downMs);
+  for (const stretch of [1, 5]) {
+    const trace = await page.evaluate(({times, stretch}) => {
+      const request = window.requestAnimationFrame, cancel = window.cancelAnimationFrame;
+      const slider = document.querySelector('#scrub');
+      let frame;
+      try {
+        window.requestAnimationFrame = (fn) => { frame = fn; return 1; };
+        window.cancelAnimationFrame = () => { frame = null; };
+        slider.value = '1';
+        slider.dispatchEvent(new Event('input'));
+        if (stretch === 5) document.getElementById('slow').click();
+        document.getElementById('play').click();
+        frame(0);
+        const results = [];
+        for (const start of times.slice(1)) {
+          for (const offset of [-1, 1]) {
+            frame((start + offset) * stretch);
+            results.push(Number(slider.value));
+          }
+        }
+        document.getElementById('play').click();
+        if (stretch === 5) document.getElementById('slow').click();
+        return results;
+      } finally {
+        window.requestAnimationFrame = request;
+        window.cancelAnimationFrame = cancel;
+      }
+    }, {times, stretch});
+    assert.deepEqual(trace, times.slice(1).flatMap((_, i) => [i + 1, i + 2]));
+  }
+  const board = () =>
+    page
+      .locator('#solverBoard .cell')
+      .evaluateAll((cells) => cells.map((c) => (c.getAttribute('aria-pressed') === 'true' ? '#' : '.')).join(''));
+  const rows = (value) =>
+    Array.from({ length: 64 }, (_, i) => (BigInt(value) & (1n << BigInt(i)) ? '#' : '.')).join('');
+
+  // Each link on the home replay must give the logged placements, independent of CPU speed.
+  for (const [index, tray] of replay.entries()) {
+    await page.locator('#scrub').evaluate((slider, i) => {
+      slider.value = String(3 * i + 1);
+      slider.dispatchEvent(new Event('input'));
+    }, index);
+    if (tray.menuBeforeMoves) {
+      await page.click('#step');
+      await page.click('#step');
+      assert.match(await page.innerText('#replayNote'), /Reopened Classic/);
+    }
+    await page.click('#solveTray');
+    await page.waitForSelector('#solverMoves strong');
+    assert.equal(await page.isVisible('#dropzone'), false);
+    assert.equal(await page.isVisible('#solveAgain'), false);
+    assert.equal(await board(), rows(tray.board));
+    if (tray.menuBeforeMoves) assert.match(await page.innerText('#solverMoves'), /Reopened Classic/);
+    assert.equal(await page.inputValue('#comboInput'), String(tray.combo0));
+    const moves = await page.locator('#solverMoves strong').allTextContents();
+    assert.deepEqual(
+      moves,
+      tray.plan.map(([slot, x, y]) => 'Piece ' + 'ABC'[slot] + ' → Row ' + (y + 1) + ', Col ' + (x + 1)),
+    );
+    await page.getByRole('button', { name: 'After', exact: true }).click();
+    if (index + 1 < replay.length) assert.equal(await board(), rows(replay[index + 1].board));
+    await page.click('.wordmark');
+    await page.waitForSelector('#home');
+  }
+  assert.equal(page.workers().length, 0);
+  await page.evaluate(() => (location.hash = 'solver'));
+  await page.click('#solveAgain');
+  await page.waitForFunction(() => document.querySelector('#solverStatus').textContent.startsWith('Solved in'));
+  assert.equal(await page.locator('#solverMoves .move-item').count(), 3);
+  await page.click('#presetExample');
+  await page.waitForSelector('#solverMoves .move-item');
+
+  for (const [name, expected] of Object.entries(screenshots)) {
+    await page.setInputFiles('#shotInput', path.join(__dirname, 'screens', name + '.png'));
+    await page.waitForSelector('#dropzone[data-shot="ok"]');
+    assert.equal(await board(), expected.board.join(''), name);
+    const ids = await page
+      .locator('#trayRow .slotSelect')
+      .evaluateAll((els) => els.map((e) => Number(e.getAttribute('aria-label').split('piece ')[1])));
+    assert.deepEqual(
+      ids.map((id) => pieces.find((p) => p.id === id)?.shape),
+      expected.pieces,
+      name,
+    );
+  }
+
+  await page.click('.mast a[href="#code"]');
+  await page.waitForSelector('#code');
+  assert.deepEqual(await mast(), homeMast);
+  assert.equal(await page.getAttribute('#profileLink', 'href'), 'https://github.com/Captain-Skippy');
+  assert.equal(await page.getAttribute('#sourceLink', 'href'), 'https://github.com/Captain-Skippy/blockblast-solver');
+  assert.equal(await page.locator('a[href="#game50"], a[href="#solver"]').count(), 0);
+  await page.click('#code a[href="#score"]');
+  await page.waitForSelector('#photo[open]');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#code'), true);
+  for (const old of ['report', 'story', 'game50', 'history', 'telemetry']) {
+    await page.evaluate(hash => { location.hash = hash; }, old);
+    await page.waitForFunction(() => location.hash === '#home');
+    assert.equal(await page.isVisible('#home'), true);
+    assert.equal(await page.getAttribute('.mast [aria-current]', 'href'), '#home');
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.click('#home [href="#code"]');
+  await page.waitForSelector('#code');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.click('.mast a[href="#home"]');
+  await page.waitForSelector('#home');
+  assert.ok(await page.isVisible('#riseLine'));
+  assert.deepEqual(errors, []);
+}
+
+async function main() {
+  assert(process.argv[2], 'Pass the path to a file built by tools/standalone.py.');
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
+  try {
+    const page = await browser.newPage({
+      offline: true,
+      viewport: { width: 390, height: 844 },
+      reducedMotion: 'reduce',
+    });
+    await check(page);
+    console.log('Project and Code navigation, legacy links, offline replays, solver, screenshots and chart passed.');
+  } finally {
+    await browser.close();
+  }
+}
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

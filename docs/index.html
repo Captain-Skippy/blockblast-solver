@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>524.51 trillion in Block Blast</title>
+  <meta name="description" content="My best Block Blast score by hand is 1.2 million. I spent months directing Claude and other AI agents to build a program that played one game for 44 days on my phone.">
+  <meta property="og:title" content="524.51 trillion in one game of Block Blast">
+  <meta property="og:description" content="My best by hand is 1.2 million. Watch the next 54 moves from my screenshot and see how I automated the research.">
+  <meta property="og:image" content="https://captain-skippy.github.io/blockblast-solver/media/record-progression.png">
+  <meta property="og:image:alt" content="Over 44 days on one Pixel, Game 51 reached 524.51 trillion points. My best by hand is 1.2 million.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    try {
+      if (localStorage.getItem('blockblast-theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch { /* Storage can be disabled for offline files. */ }
+  </script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="mast shell">
+    <a href="#home" class="wordmark" aria-label="Block Blast home"><img src="./mark.svg" alt="">Block Blast</a>
+    <nav aria-label="Main">
+      <a href="#home">Project</a>
+      <a href="#code">Code <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg></a>
+      <button id="theme" type="button" aria-label="Switch to light mode">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g class="sun"><rect x="7.5" y="7.5" width="9" height="9" rx="2.5" transform="rotate(12 12 12)"/>
+            <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></g>
+          <path class="moon" d="M21 13.6A9.2 9.2 0 0 1 10.4 3a9.2 9.2 0 1 0 10.6 10.6Z"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <section id="home" class="shell landing" data-page>
+      <div class="lead" id="datedLead">
+        <p class="run-span">44 days into one game of Block Blast</p>
+        <h1><span class="score-line"><span id="heroScore">524.51</span> trillion</span></h1>
+        <p class="deck">My best by hand is <strong>1.2 million</strong>. I used Claude to build a solver that reads my phone’s screen and swipes over USB.</p>
+      </div>
+      <div class="lead" id="phoneLead" hidden>
+        <p class="run-span" id="mirrorState" role="status">Connecting…</p>
+        <h1>
+          <span class="score-line"><span id="phoneScore">—</span> trillion</span>
+          <span class="feat-line" id="phonePace">Measuring pace…</span>
+        </h1>
+        <p class="deck" id="exactScore">Waiting for a screen reading</p>
+      </div>
+      <div class="run-evidence">
+        <a class="score-strip" href="#score" aria-haspopup="dialog">
+          <span class="crown"><img width="1080" height="2400" src="./media/game51-524T.png" id="game51Proof" alt="The Pixel shows 524,512,616,958,111 points"></span>
+          <span>Phone screenshot ↗</span>
+        </a>
+        <figure class="rise" aria-label="One game from November 10 to December 24. Select a date to see what changed.">
+          <div class="plot">
+            <svg id="risePlot" viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <pattern id="gridCells" width="14" height="14" patternUnits="userSpaceOnUse">
+                  <rect width="11.5" height="11.5" rx="2" fill="white"/>
+                </pattern>
+                <mask id="squareMask"><rect width="600" height="240" fill="url(#gridCells)"/></mask>
+                <linearGradient id="riseFill" x2="0" y2="1">
+                  <stop stop-color="#7989ff"/>
+                  <stop offset="1" stop-color="#374acd" stop-opacity=".38"/>
+                </linearGradient>
+              </defs>
+              <path class="guides" d="M0 16H600 M0 120H600 M0 224H600"/>
+              <path id="riseArea" fill="url(#riseFill)" mask="url(#squareMask)"/>
+              <path id="riseLine"/>
+            </svg>
+            <span id="riseGuide" aria-hidden="true"></span>
+            <span id="riseMark" aria-hidden="true"></span>
+            <div class="reading">
+              <output id="riseRead" for="riseSeek" aria-live="off"></output>
+              <span id="riseNote"></span>
+            </div>
+            <input id="riseSeek" type="range" min="0" max="1000" value="1000" aria-label="Explore the Game 51 score by date">
+          </div>
+          <figcaption class="axis" aria-label="Milestones in this game">
+            <button type="button" data-at="2026-11-11T18:39:00-05:00" data-note="We taught the solver to look two deals ahead.">Nov 11</button>
+            <button type="button" data-at="2026-11-22T17:52:00-05:00" data-note="We stopped rereading a 3 GB log on every restart.">Nov 22</button>
+            <button type="button" data-at="2026-12-03T11:20:00-05:00" data-note="I stopped the experiments. The solver kept playing." aria-pressed="true">Dec 3</button>
+            <button type="button" data-at="2026-12-24T03:26:16-05:00" data-note="One game, 1,890,175 sets of three pieces.">Dec 24</button>
+          </figcaption>
+        </figure>
+      </div>
+      <figure class="kinetic" aria-label="Recorded gameplay reconstructed from phone moves">
+        <div class="channel">
+          <label class="choose"><select id="clip" aria-label="Choose a Game 51 replay"></select>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+          </label>
+          <button id="follow" aria-pressed="false" type="button" hidden>Live</button>
+        </div>
+        <canvas id="matrix" data-feed="" width="1080" height="1440" role="img" aria-label="Game 51. Recorded moves and timing, with illustrative colors."></canvas>
+        <div class="mirrorRow" hidden><span id="mirrorStamp">Connecting…</span><button id="mirrorPause" type="button">Pause</button></div>
+        <figcaption class="transport">
+          <div class="transport-bar">
+            <div class="transport-btns">
+              <button type="button" id="play" aria-label="Pause replay">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="pause" d="M6.5 4.5h3.5v15H6.5zm7.5 0h3.5v15H14z"/>
+                  <path class="go" d="M7 4.5l13 7.5-13 7.5z"/>
+                </svg>
+              </button>
+              <button type="button" id="prev" aria-label="Previous placement">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 5h2.5v14H6zm12 0-9.5 7 9.5 7z"/>
+                </svg>
+              </button>
+              <button type="button" id="step" aria-label="Next placement">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 5l9.5 7L6 19zm9.5 0H18v14h-2.5z"/>
+                </svg>
+              </button>
+            </div>
+            <input type="range" id="scrub" min="1" max="54" value="1" aria-label="Replay placement">
+            <button type="button" id="slow" aria-label="Slow motion at one fifth speed" aria-pressed="false" title="Switch to slow motion (0.2×)">1×</button>
+            <span class="move-readout" id="moveReadout" aria-live="off">01 / 54</span>
+          </div>
+          <div class="transport-meta">
+            <span class="replay-note"><span id="replayNote">Dec 24</span></span>
+            <a id="solveTray" href="#position">Step through ↗</a>
+          </div>
+          <span class="replay-source">Redrawn from the phone’s move log</span>
+        </figcaption>
+      </figure>
+      <section class="relay" aria-labelledby="relayTitle">
+        <div class="relay-copy">
+          <h2 id="relayTitle">12 weeks of experiments</h2>
+          <p>I asked Claude to keep improving the solver while I slept. It sent agents to reverse engineer the game and test new strategies in parallel.</p>
+          <p>As results came in, the lead agent started new experiments on its own. From September to December, the agents took on <strong>over 300 tasks</strong>.</p>
+          <a href="#code">Explore the code <span aria-hidden="true">→</span></a>
+        </div>
+        <figure class="relay-map">
+          <figcaption>
+            <span>One experiment</span>
+            <span class="relay-key"><span>Lead</span><span>Agents</span></span>
+          </figcaption>
+          <ol>
+            <li class="station">
+              <p><time datetime="2026-11-04">Nov 4</time> We tested how the game picks pieces.</p>
+              <ul class="pair">
+                <li>Checked predictions against real deals</li>
+                <li>Built a test from past games</li>
+              </ul>
+            </li>
+            <li class="station">
+              <p><time datetime="2026-11-05">Nov 5</time> Some pieces kept coming back. Two more agents tried different fixes.</p>
+              <ul class="pair">
+                <li>Taught the solver to remember the last three pieces</li>
+                <li>Simulated an extra deal before choosing a move</li>
+              </ul>
+            </li>
+            <li class="station phone">
+              <p><time datetime="2026-11-06">Nov 6</time> We switched to the solver that remembered the last deal.</p>
+            </li>
+            <li class="station next">
+              <p>The lead started the next experiment.</p>
+            </li>
+          </ol>
+        </figure>
+      </section>
+    </section>
+    <dialog id="photo" data-clear-src="./media/game51-230T.png" aria-label="Game 51 phone screenshot">
+      <button type="button" id="closePhoto" aria-label="Close screenshot" autofocus>×</button>
+      <button type="button" id="zoom" aria-label="Zoom screenshot" aria-pressed="false"><img alt=""></button>
+      <div class="photo-controls">
+        <a id="watchAfter" href="#replay">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z"/></svg>
+          Watch the next 54 moves
+        </a>
+        <div><span id="photoDate"></span><a id="saveProof" download="Game-51-Pixel.png">Save image ↓</a></div>
+      </div>
+    </dialog>
+    <section id="code" class="shell codePage" data-page hidden>
+      <header>
+        <h1>Code</h1>
+        <p>Run the solver on the screenshot from my phone. It’ll tell you where to put all three pieces and in what order.</p>
+        <div class="proof-actions">
+          <a class="primary" id="sourceLink" href="https://github.com/Captain-Skippy/blockblast-solver">GitHub repository ↗</a>
+          <a class="secondary" id="profileLink" href="https://github.com/Captain-Skippy">@Captain-Skippy ↗</a>
+        </div>
+      </header>
+      <div class="recipes">
+        <div class="recipe">
+          <h2>Command line</h2>
+          <p>Run these in the project folder on Linux or macOS with Python 3.10+, Make and a C compiler. Use <code>make OPENMP=</code> if your compiler lacks OpenMP.</p>
+          <div class="snippet">
+            <button type="button" data-copy="shellExample" aria-label="Copy terminal commands">Copy</button>
+            <pre tabindex="0"><code id="shellExample">python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+make
+python -m blockblast \
+  docs/media/game51-524T.png \
+  --hard --combo 3307450</code></pre>
+          </div>
+          <p class="recipe-result">Compare the result with the <a class="inline-link" href="#position">three moves the phone made</a> from <a class="inline-link" href="#score">this screenshot</a>. A fresh search can pick a different order.</p>
+        </div>
+        <details class="recipe">
+          <summary>Python</summary>
+          <p>Each tray in the log holds a 64-bit board and three piece IDs. This prints the piece, row and column, counting from one.</p>
+          <div class="snippet">
+            <button type="button" data-copy="pythonExample" aria-label="Copy Python example">Copy</button>
+            <pre tabindex="0"><code id="pythonExample">import json
+from pathlib import Path
+from blockblast import Solver
+
+log = Path('docs/data/replay.json')
+tray = json.loads(log.read_text())[0]
+plan = Solver('hard').solve(
+    int(tray['board']), tray['ids'],
+    {'combo': tray['combo0']},
+)
+for move in plan.moves:
+    print(move.piece, move.y + 1, move.x + 1)</code></pre>
+          </div>
+        </details>
+        <details class="recipe">
+          <summary>Android controller</summary>
+          <p>The controller reads screen video and sends touches over USB. It’s calibrated for one 1080 × 2400 Pixel. Other phones need their own coordinates and timing. See <code>autoplay/README.md</code>.</p>
+        </details>
+      </div>
+    </section>
+    <section class="section" id="solver" data-page hidden>
+      <div class="wrap solve">
+        <header class="solve-head">
+          <h1>Solver tools</h1>
+          <p>Choose a screenshot to see where each piece goes.</p>
+        </header>
+
+        <div class="solve-import">
+          <label class="dropzone" id="dropzone">
+            <span class="dz-art" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3.2"/><path class="dz-blocks" d="M8.6 7.4h3.2v3.2H8.6zM12.2 11h3.2v3.2h-3.2zM8.6 11h3.2v3.2H8.6zM8.6 14.6h3.2v3.2H8.6z"/></svg>
+              <img id="shotThumb" alt="" hidden>
+            </span>
+            <span class="dz-text">
+              <strong>Choose a screenshot</strong>
+              <span id="shotMsg" aria-live="polite">Take it while the board is still.</span>
+            </span>
+            <input id="shotInput" type="file" accept="image/png,image/jpeg,image/webp">
+          </label>
+          <p class="solve-private">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.6"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/></svg>
+            <span>Your image stays in this browser. <span class="fine-only">You can also drop or paste one.</span></span>
+          </p>
+          <div class="board-presets" role="group" aria-label="Sample boards">
+            <span>Examples</span>
+            <button class="btn btn-sm" id="presetExample" type="button">Starter</button>
+            <button class="btn btn-sm" id="presetHard" type="button">Game 50</button>
+            <button class="btn btn-sm" id="presetGame51" type="button">Game 51</button>
+          </div>
+        </div>
+
+        <div class="solve-stage">
+          <div class="stage-head">
+            <p class="preset-note" id="solverDemoNote">Example board. Tap or drag squares to paint your own.</p>
+            <button class="btn btn-sm" id="presetClear" type="button">Clear</button>
+          </div>
+
+          <div class="board-frame">
+            <div class="board-grid" id="solverBoard" role="group" aria-label="8 by 8 occupancy grid"></div>
+          </div>
+
+          <div class="step-bar" id="stepBar"></div>
+
+          <div class="tray-row" id="trayRow" role="group" aria-label="Tray pieces, 1 to 3"></div>
+
+          <details class="piece-drawer" id="pieceDrawer">
+            <summary>Change a piece</summary>
+            <p>Select a slot above, then pick its shape. Use × to empty a slot you have already played.</p>
+            <div class="piece-grid" id="piecePicker"></div>
+          </details>
+        </div>
+
+        <div class="solve-answer">
+          <div class="answer-head">
+            <h2 id="answerTitle" tabindex="-1">Your moves</h2>
+            <button class="btn btn-sm" type="button" id="solveAgain" hidden>Solve again</button>
+            <span role="status" class="num solver-status" id="solverStatus">Loading solver…</span>
+          </div>
+          <div class="move-list" id="solverMoves"></div>
+
+          <div class="solve-options">
+            <div class="opt">
+              <div class="opt-text">
+                <strong>Planner</strong>
+                <span>Late game tests possible next deals before choosing a move. Use it near your high score, when the pieces get harder.</span>
+              </div>
+              <div class="seg" role="group" aria-label="Solver planner mode">
+                <button type="button" data-solver-mode="friendly" aria-pressed="true">Standard</button>
+                <button type="button" data-solver-mode="hard" aria-pressed="false">Late game</button>
+              </div>
+            </div>
+            <label class="opt">
+              <span class="opt-text">
+                <strong>Current combo</strong>
+                <span>Enter your streak to guide the search. A fresh solve plans placements only.</span>
+              </span>
+              <input id="comboInput" type="number" inputmode="numeric" min="0" max="9999999" value="0">
+            </label>
+            <details class="planner-details"><summary>Planner details</summary><div class="solve-meta" id="solverMeta"></div></details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell credit"><span>By <a href="https://github.com/Captain-Skippy" rel="noreferrer">CJ Horning</a></span>
+    <a href="#home">Block Blast · Dec 24, 2026</a></footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
