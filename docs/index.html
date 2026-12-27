@@ -16,7 +16,7 @@
     } catch { /* Storage can be disabled for offline files. */ }
   </script>
   <link rel="icon" href="./mark.svg">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=2">
 </head>
 <body>
   <header class="mast shell">
@@ -34,7 +34,18 @@
     </nav>
   </header>
   <main>
+    <!-- Resolve the shared fragment before the module or any data loads. -->
+    <span id="moment-double" aria-hidden="true"></span>
     <section id="home" class="shell landing" data-page>
+      <div class="lead" id="sixLead">
+        <h1>Six lines at once</h1>
+        <p class="deck">On moves 3 and 9, a 3×3 square in the top left completes three rows and three columns.</p>
+        <div class="freeze" hidden>
+          <span>Pause on</span>
+          <button type="button" data-move="3">Move 3</button>
+          <button type="button" data-move="9">Move 9</button>
+        </div>
+      </div>
       <div class="lead" id="datedLead">
         <p class="run-span">44 days into one game of Block Blast</p>
         <h1><span class="score-line"><span id="heroScore">524.51</span> trillion</span></h1>
@@ -87,6 +98,32 @@
         </figure>
       </div>
       <figure class="kinetic" aria-label="Recorded gameplay reconstructed from phone moves">
+        <div class="poster">
+          <div class="still">
+            <svg viewBox="0 0 340 340" role="img" aria-label="Moves 3 and 9, just before the clear. The gold square completes the top three rows and the left three columns.">
+              <defs>
+                <pattern id="cellGaps" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <rect x="1" y="1" width="38" height="38" rx="4" fill="white"/>
+                </pattern>
+                <mask id="sixGrid"><rect width="320" height="320" fill="url(#cellGaps)"/></mask>
+              </defs>
+              <g transform="translate(10 10)" mask="url(#sixGrid)">
+                <rect width="320" height="320" fill="#193977"/>
+                <path fill="#7ba4ff" d="M0 0H320V120H120V320H0Z"/>
+                <path fill="#ffce48" d="M0 0H120V120H0Z"/>
+                <path fill="#a996ef" d="M160 200h40v40h-40zM120 240h80v80h-80z"/>
+              </g>
+            </svg>
+            <span>Still from the phone’s move log</span>
+          </div>
+          <a class="phone-still" href="./media/game51-524T.png"><img src="./media/game51-524T.png" alt="Open the original phone screenshot"></a>
+          <button class="retry" type="button" hidden>Reload replay</button>
+          <script>
+            const retryReplay = document.querySelector('.retry');
+            retryReplay.onclick = () => location.reload();
+            setTimeout(() => { retryReplay.hidden = false; }, 4000);
+          </script>
+        </div>
         <div class="channel">
           <label class="choose"><select id="clip" aria-label="Choose a Game 51 replay"></select>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
@@ -310,6 +347,6 @@ for move in plan.moves:
   </main>
   <footer class="shell credit"><span>By <a href="https://github.com/Captain-Skippy" rel="noreferrer">CJ Horning</a></span>
     <a href="#home">Block Blast · Dec 24, 2026</a></footer>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=2"></script>
 </body>
 </html>

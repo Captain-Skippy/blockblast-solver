@@ -56,7 +56,7 @@ def build():
     page = (SITE / 'index.html').read_text()
     page = re.sub(r'  <meta property="og:image.*?\n', '', page)
     css = (SITE / 'styles.css').read_text()
-    page = page.replace('<link rel="stylesheet" href="./styles.css">', f'<style>{css}</style>')
+    page = re.sub(r'<link rel="stylesheet" href="\./styles\.css(?:\?v=\d+)?">', lambda _: f'<style>{css}</style>', page)
     page = re.sub(r'"\./((?:media/|fonts/)?[\w.-]+\.(?:png|svg|woff2))"', asset, page)
     code = (SITE / 'app.js').read_text()
     code = re.sub(r"^import (\{.*?\}) from '\./([\w.-]+)';$", inline_module, code, flags=re.M)
@@ -66,8 +66,8 @@ def build():
     script = (loader(SITE / 'data' / f for f in PUBLIC_DATA)
               + 'const workerSource = ' + json.dumps(worker()) + ';\n' + code)
     script = script.replace('</script', r'<\/script')
-    page = page.replace('<script type="module" src="./app.js"></script>',
-                        f'<script type="module">{script}</script>')
+    page = re.sub(r'<script type="module" src="\./app\.js(?:\?v=\d+)?"></script>',
+                  lambda _: f'<script type="module">{script}</script>', page)
     licenses = [ROOT / 'LICENSE', *sorted(SITE.glob('fonts/OFL-*.txt'))]
     notices = '\n'.join(html.escape(p.read_text()) for p in licenses)
     return page.replace('</body>', f'<template id="licenses">{notices}</template></body>')

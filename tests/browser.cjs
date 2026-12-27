@@ -256,6 +256,38 @@ async function check(page) {
   assert.deepEqual(errors, []);
 }
 
+async function checkSharedClear(browser) {
+  const url = pathToFileURL(path.resolve(process.argv[2])).href + '#moment-double';
+  for (const javaScriptEnabled of [false, true]) {
+    const page = await browser.newPage({
+      javaScriptEnabled, offline: true, reducedMotion: 'reduce',
+      viewport: { width: 393, height: 576 },
+    });
+    await page.goto(url);
+    assert.ok(await page.isVisible('#sixLead'));
+    assert.ok(!await page.isVisible('#datedLead'));
+    if (javaScriptEnabled) {
+      await page.waitForSelector('#matrix');
+      assert.equal(await page.inputValue('#clip'), 'moment-double');
+      assert.equal(await page.inputValue('#scrub'), '3');
+      for (const n of ['9', '3']) {
+        await page.click('[data-move="' + n + '"]');
+        assert.equal(await page.inputValue('#scrub'), n);
+        assert.match(await page.getAttribute('#scrub', 'aria-valuetext'), /clears 6 lines/);
+      }
+    } else {
+      assert.ok(!await page.isVisible('#clip'));
+      assert.ok(!await page.isVisible('#matrix'));
+    }
+    const board = await page.locator(javaScriptEnabled ? '#matrix' : '.still svg').boundingBox();
+    assert.ok(board.width > 200 && board.y >= 0 && board.y + board.width <= 576);
+    await page.click('nav [href="#home"]');
+    await page.waitForSelector('#datedLead');
+    assert.ok(!await page.isVisible('#sixLead'));
+    await page.close();
+  }
+}
+
 async function main() {
   assert(process.argv[2], 'Pass the path to a file built by tools/standalone.py.');
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
@@ -265,6 +297,7 @@ async function main() {
       viewport: { width: 390, height: 844 },
       reducedMotion: 'reduce',
     });
+    await checkSharedClear(browser);
     await check(page);
     console.log('Project and Code navigation, legacy links, offline replays, solver, screenshots and chart passed.');
   } finally {

@@ -860,11 +860,22 @@ function mountReplay(shows, catalog) {
     time = frames[index].down;
     sync();
   }
+  const freeze = document.querySelector('#sixLead .freeze');
+  for (const button of freeze.querySelectorAll('button')) {
+    button.onclick = () => seek(Number(button.dataset.move) - 1);
+  }
   function source(id, fromScreen) {
     const wasLive = live;
     live = canMirror && id === 'live';
     const choice = shows.find((s) => s.id === id);
-    if (choice && (choice !== show || wasLive || fromScreen)) choose(choice);
+    if (choice && (choice !== show || wasLive || fromScreen)) {
+      choose(choice);
+      if (id === 'moment-double' && motion.matches) {
+        index = 2;
+        time = frames[index].down;
+        selected = true;
+      }
+    }
     if (fromScreen) {
       // Explicit play always begins at the screen position and recorded speed.
       setSpeed(1);
@@ -882,6 +893,9 @@ function mountReplay(shows, catalog) {
     root.querySelector('.mirrorRow').hidden = !live;
     root.classList.toggle('watching', live);
     sync();
+    // Only swap out the static board after a successful synchronous paint.
+    home.classList.add('replay-ready');
+    freeze.hidden = false;
   }
   select.onchange = () => {
     location.hash = select.value;
@@ -1044,8 +1058,11 @@ async function main() {
       reset = setTimeout(() => { button.textContent = 'Copy'; }, 2200);
     });
   }
-  const [pieces, replay, game50, moments] = await Promise.all(
-    ['pieces', 'replay', 'game50', 'moments'].map(readData),
+  // The optional solver preset already has a local fallback in initSolver.
+  let game50;
+  readData('game50').then(data => { game50 = data; }).catch(() => {});
+  const [pieces, replay, moments] = await Promise.all(
+    ['pieces', 'replay', 'moments'].map(readData),
   );
   const shapes = catalog(pieces.pieces);
   const snapshot = {
@@ -1161,5 +1178,5 @@ async function main() {
 
 main().catch(err => {
   console.error(err);
-  document.querySelector('.transport').textContent = 'Replay unavailable. Reload to try again.';
+  document.querySelector('.retry').hidden = false;
 });
