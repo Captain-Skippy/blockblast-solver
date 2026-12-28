@@ -1,8 +1,18 @@
-# How Game 51 passed a million late-game trays
+# Game 51 on the phone
+
+The [December 27 screenshot](docs/media/days/1227.png) reads **615,413,473,617,916** beside the crown. The game started November 10. The [daily timeline](docs/data/days.json) includes one screen from each of 48 calendar dates. On November 10 and 11 the crown still showed the previous record, so the chart marks those two scores as estimates from the log.
+
+## Checking four hours of play
+
+Compare the phone at [11:25 PM on December 23](docs/media/start-520.png) and [3:26 AM on December 24](docs/media/game51-524T.png), Eastern time. The [browser check](https://captain-skippy.github.io/blockblast-solver/check.html) reads the occupied squares from both images. It applies 23,898 recorded placements, clears completed rows and columns simultaneously and compares the board with the log at the start of each of 7,966 deals. It finishes with 14,008 lines cleared and all 64 squares matching the second image.
+
+Try moving a piece to see where the boards diverge. The [Python test](tests/test_release.py) also checks the sequence independently. These checks establish that the moves connect the two boards. They cannot authenticate the screenshots, verify the points awarded or account for the rest of the run.
+
+## Why the previous game mattered
 
 On November 10 the phone lost a game worth about 5.16 trillion points. The last three pieces were a five-square bar, an L and a 3×3 square. By the time they appeared, the game was already lost.
 
-## One decision earlier
+### One decision earlier
 
 On tray 4,541 of the final controller session, the planner had a choice. It placed three pieces without clearing a line, leaving 45 of 64 squares occupied. A different arrangement would have cleared a row, leaving 37 squares occupied. We kept the next three pieces fixed and counted every possible order and position, clearing completed rows and columns after each placement.
 
@@ -44,10 +54,11 @@ The pilot preceded the 51 numbered games. These milestones use scores shown by t
 | Dec 9 | 51 | 230,436,344,305,976 | Mid-game screenshot above |
 | Dec 17 | 51 | 364,622,179,417,630 | [Phone screenshot](docs/media/game51-364T.png) |
 | Dec 24 | 51 | 524,512,616,958,111 | [Phone screenshot](docs/media/game51-524T.png) |
+| Dec 27 | 51 | 615,413,473,617,916 | [Phone screenshot](docs/media/days/1227.png) |
 
 At 3:26 AM Eastern on December 24, the score beside the crown matched the saved screen reading. The [replay](docs/data/replay.json) starts on that board and follows the next 54 placements. The [snapshot](docs/data/live.json) shows a combo of **3,307,450** and **1,777,701** late-game trays. My personal best playing by hand was **1.2 million**. Intermediate chart points use estimates from the log.
 
-![The score in Game 51 from November 10 to December 24 on a linear scale, reaching 524.51 trillion.](media/record-progression.png)
+![The score in Game 51 from November 10 to December 27 on a linear scale, reaching 615.41 trillion.](media/record-progression.png)
 
 ## Game 51 highlights
 

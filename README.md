@@ -4,17 +4,17 @@ By [CJ Horning](https://github.com/Captain-Skippy)
 
 My best Block Blast score by hand is **1.2 million**. Over 12 weeks, I had Claude and other agents reverse engineer how the game picks pieces and test better ways to play while a solver ran on my phone.
 
-On December 24, 2026, the same game had been running for 44 days on an unrooted Pixel. It had **524,512,616,958,111 points**. The computer read the screen, sent drags over USB and reopened Classic to reset a difficulty timer and protect the combo.
+On December 27, 2026, the same game had been running for 47 days on an unrooted Pixel. The [phone screenshot](docs/media/days/1227.png) shows **615,413,473,617,916 points**. The computer read the screen, sent drags over USB and reopened Classic to reset a difficulty timer and protect the combo.
 
 [Watch Game 51](https://captain-skippy.github.io/blockblast-solver/) · [Run the code](https://captain-skippy.github.io/blockblast-solver/#code) · [Check the evidence](RESULTS.md)
 
-![Game 51 grew to 524.51 trillion points in 44 days. My best by hand was 1.2 million.](media/record-progression.png)
+![Game 51 grew to 615.41 trillion points in 47 days. My best by hand was 1.2 million.](media/record-progression.png)
 
 ### What you can use
 
 Give the solver a screenshot or a text board. It returns the order and position for each piece, including any lines cleared. The trained weights are included.
 
-- **Browser** · Watch five recorded highlights, inspect each move and explore the score history.
+- **Browser** · Drag through a screenshot from each day, [check 23,898 moves between two screenshots](https://captain-skippy.github.io/blockblast-solver/check.html) or watch five highlights at their recorded pace.
 - **Python and C** · Get moves as JSON, compare planners, or replay a recorded position. Try the included example below.
 - **Android automation** · The [reference controller](autoplay/README.md) was calibrated on one 1080 × 2400 Pixel. Other phones may require new screen coordinates, timing and recognition settings.
 
@@ -22,7 +22,11 @@ Give the solver a screenshot or a text board. It returns the order and position 
 
 The homepage cycles through five short [highlights](docs/data/moments.json) at the recorded pace. Choose a clip to loop it, switch to 0.2× or step through its recorded placements. Open the [December 24 phone screenshot](https://captain-skippy.github.io/blockblast-solver/#score) and choose **Watch the next 54 moves** to follow the placements from that board. The replay uses the logged moves and timing. The opening colors match the screenshot and later colors are illustrative.
 
-An optional [read-only adapter](tools/mirror.py) takes a Game 51 controller log path and prints a filtered JSON snapshot. It reads only the last MiB. It sends no commands to a phone. To enable the optional Live button in a private deployment, serve this output from an uncached same-origin HTTPS endpoint and set the replay canvas’s `data-feed` attribute to that relative URL. Keep the log outside the web root. The static distribution has no connection to a phone.
+An optional [read-only adapter](tools/mirror.py) takes a Game 51 controller log path and prints a filtered JSON snapshot. It reads only the last MiB. It sends no commands to a phone. To enable the homepage’s **Watch live** button in a private deployment, serve this output from an uncached same-origin HTTPS endpoint and set the replay canvas’s `data-feed` attribute to that relative URL. Keep the log outside the web root. The static distribution has no connection to a phone.
+
+With the feed enabled, the headline and chart update together every 15 seconds. Dragging to an earlier date keeps that day selected. The graph follows the phone again when you select **Now**.
+
+The private preview can also display a recent, masked screenshot. The image caption gives its actual capture time. The screenshot can be older than the latest score. Setting `data-screen` to a same-origin path enables the image request while the latest point is visible. The endpoint must return a 1080 × 2400 PNG, `X-Screen-Time` in Unix seconds and `X-Screen-Score` from that image. Keep the capture service private and reject any screen you cannot verify as gameplay.
 
 The live view buffers about seven seconds of completed trays. It pairs the most recent successful on-screen score reading with a count of trays completed in the last minute. It shows a pause when moves stop and marks failed requests as disconnected. Colors are illustrative.
 

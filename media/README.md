@@ -1,6 +1,6 @@
 # Recreate the visuals
 
-The chart shows Game 51 on a linear scale from November 10 to December 24. The video also includes the first 50 games on its timeline. The last point is a phone reading. Intermediate points include estimates from the logs.
+The homepage and share image show Game 51 from November 10 to December 27. The older score animation ends on December 24.
 
 ### Chart
 
@@ -8,15 +8,19 @@ From the repository root, in a Python environment with Pillow, fonttools and bro
 
 ### Score data
 
-The score charts use [games.json](../docs/data/games.json). Each game lists its number, start time, final score in billions, and samples of time and score. The daily rows contain dates, scores, trays, combos and a partial-day flag. The charts use minute precision except for the final screen reading in [live.json](../docs/data/live.json). Dates use Eastern time.
+The [daily timeline](../docs/data/days.json) links 48 Eastern dates to [phone screenshots](../docs/media/days/). Each entry contains the month and day, capture time in Unix seconds and the score beside the crown. On November 10 and 11 the crown still showed the previous record. Those entries use an estimate from the move log and leave the screen score null. The chart uses a linear score scale.
 
-The four buttons on the homepage chart select logged scores near specific milestones. On November 11 we added checks for trouble up to two deals ahead. On November 22, the controller began reading just the end of the 3 GB move log during startup. On December 3 we stopped the experiments. The final point matches the December 24 screenshot. The curve shows how the score grew. It cannot tell us how many points any one change earned.
+The December 24 replay uses [games.json](../docs/data/games.json) and [live.json](../docs/data/live.json), frozen at the time of that screenshot. The history lists each game’s number, start time, final score in billions and samples of time and score. The daily rows contain dates, scores, trays, combos and a partial-day flag.
 
 The research period spans September 11 through December 3, including pauses. The project records show 251 delegated assignments plus 91 others from the October archive. The count excludes work on the website. It includes interrupted assignments and retries with their own task IDs. The site rounds this down to over 300 tasks. It does not publish agent conversations or individual task records.
 
 Keep the raw controller log outside the website. Run `python3 -m unittest discover -s tests -p test_release.py` to check the public data fields and screenshot masks before sharing an updated build.
 
-### Video
+### Phone captures
+
+The [billion-point clear](../docs/media/days/billion.png) is a phone screenshot from December 17. The [time-lapse](../docs/media/days.mp4) advances by one date per screen. The narrow strips at the top and bottom are masked for privacy.
+
+### Replays from the move log
 
 The 14-second clip shows two [Game 51 highlights](../docs/data/moments.json) at their logged pace. On December 3 the solver took a board with 41 occupied squares to zero in nine placements. On November 11 it cleared 13 lines in nine placements. The score chart ends at the December 24 reading. All three dates are Eastern.
 

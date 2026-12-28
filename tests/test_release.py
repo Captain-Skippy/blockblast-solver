@@ -46,7 +46,7 @@ class ReleaseTests(unittest.TestCase):
         # These files can be downloaded independently of the UI. Reject new
         # fields or free text anywhere, even in points the graphs skip.
         data = ROOT / 'docs/data'
-        self.assertEqual({p.name for p in data.iterdir()}, set(PUBLIC_DATA + WEIGHTS))
+        self.assertEqual({p.name for p in data.iterdir()}, set(PUBLIC_DATA + WEIGHTS + ('days.json', 'check.bin')))
         history = json.loads((data / 'games.json').read_text())
         snap = json.loads((data / 'live.json').read_text())
 
@@ -85,6 +85,76 @@ class ReleaseTests(unittest.TestCase):
             self.assertIs(type(row['partial']), bool)
             for key in ('trays', 'gained_t', 'end_t', 'combo'):
                 metric(row[key])
+
+    def test_daily_screens(self):
+        from datetime import timedelta, timezone
+        folder = ROOT / 'docs/media/days'
+        entries = json.loads((ROOT / 'docs/data/days.json').read_text())
+        self.assertEqual(len(entries), 48)
+        allowed = {'billion.png'}
+        previous = 0
+        for i, d in enumerate(entries):
+            day = date(2026, 11, 10) + timedelta(days=i)
+            self.assertEqual(set(d), {'day', 't', 'score'} | ({'estimate'} if i < 2 else set()))
+            self.assertEqual(d['day'], day.strftime('%m%d'))
+            self.assertIs(type(d['t']), int)
+            self.assertEqual(datetime.fromtimestamp(d['t'], timezone(timedelta(hours=-5))).date(), day)
+            self.assertEqual(d['score'] is None, i < 2)
+            value = d.get('estimate', d['score'])
+            self.assertIs(type(value), int)
+            self.assertGreater(value, previous)
+            previous = value
+            allowed.update({d['day'] + ext for ext in ('.png', '.webp')})
+        self.assertEqual(previous, 615413473617916)
+        self.assertEqual({p.name for p in folder.iterdir()}, allowed)
+        for name in allowed:
+            with self.subTest(name=name), Image.open(folder / name) as image:
+                self.assertFalse(image.getexif())
+                self.assertFalse(image.info.keys() & {'xmp', 'exif', 'comment'})
+                if name.endswith('.webp'):
+                    self.assertEqual(image.size, (405, 900))
+                    continue
+                self.assertEqual(image.size, (540, 1200) if name == 'billion.png' else (1080, 2400))
+                h = image.width * 64 // 1080
+                for y in (0, image.height - h):
+                    self.assertIsNotNone(image.crop((0, y, image.width, y + h)).getcolors(maxcolors=1))
+
+    def test_four_hour_log(self):
+        # Start and finish come from the two screenshots, independent of check.js.
+        from blockblast.vision import read_screenshot
+        if __package__:
+            from .test_game50 import outcomes
+        else:
+            from test_game50 import outcomes
+        web = ROOT / 'docs'
+        shapes = {p['id']: [(x, y) for y, line in enumerate(p['shape'])
+                             for x, c in enumerate(line) if c == '#']
+                  for p in json.loads((web / 'data/pieces.json').read_text())['pieces']}
+        raw = (web / 'data/check.bin').read_bytes()
+        self.assertEqual(len(raw), 7966 * 14)
+        board = read_screenshot(web / 'media/start-520.png').board
+        lines = [v for j in range(8) for v in (255 << (8*j), 0x0101010101010101 << j)]
+        total = sixes = 0
+        for tray, (saved, *moves) in enumerate(struct.iter_unpack('<Q6B', raw)):
+            self.assertEqual(saved, board)
+            if tray * 3 + 1 == 8254:
+                self.assertEqual(saved, 6348680379020853055)
+                self.assertEqual(moves, [33, 17, 17, 56, 13, 33])
+                self.assertEqual(outcomes(board, moves[::2], shapes), (3, 1))
+            for piece, square in zip(moves[::2], moves[1::2]):
+                for x, y in shapes[piece]:
+                    self.assertLess(square % 8 + x, 8)
+                    self.assertLess(square // 8 + y, 8)
+                    cell = 1 << (square + x + 8*y)
+                    self.assertFalse(board & cell)
+                    board |= cell
+                completed = [line for line in lines if board & line == line]
+                for line in completed:
+                    board &= ~line
+                total += len(completed)
+                sixes += len(completed) == 6
+        self.assertEqual((total, sixes), (14008, 8))
+        self.assertEqual(board, read_screenshot(web / 'media/game51-524T.png').board)
 
     def test_download_is_self_contained(self):
         page = build()

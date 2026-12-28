@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>524.51 trillion in Block Blast</title>
-  <meta name="description" content="My best Block Blast score by hand is 1.2 million. I spent months directing Claude and other AI agents to build a program that played one game for 44 days on my phone.">
-  <meta property="og:title" content="524.51 trillion in one game of Block Blast">
-  <meta property="og:description" content="My best by hand is 1.2 million. Watch the next 54 moves from my screenshot and see how I automated the research.">
-  <meta property="og:image" content="https://captain-skippy.github.io/blockblast-solver/media/record-progression.png">
-  <meta property="og:image:alt" content="Over 44 days on one Pixel, Game 51 reached 524.51 trillion points. My best by hand is 1.2 million.">
+  <title>615.41 trillion in Block Blast</title>
+  <meta name="description" content="My best Block Blast score by hand is 1.2 million. I spent months directing Claude and other AI agents to build a program that played one game for 47 days on my phone.">
+  <meta property="og:title" content="47 days into one game of Block Blast">
+  <meta property="og:description" content="My best by hand is 1.2 million. My solver reached 615.41 trillion. See a screenshot from each day and check the moves.">
+  <meta property="og:image" content="https://captain-skippy.github.io/blockblast-solver/media/record-progression.png?v=47">
+  <meta property="og:image:alt" content="Over 47 days on one Pixel, Game 51 reached 615.41 trillion points. My best by hand is 1.2 million.">
   <meta name="twitter:card" content="summary_large_image">
   <script>
     try {
@@ -16,13 +16,14 @@
     } catch { /* Storage can be disabled for offline files. */ }
   </script>
   <link rel="icon" href="./mark.svg">
-  <link rel="stylesheet" href="./styles.css?v=2">
+  <link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body>
   <header class="mast shell">
     <a href="#home" class="wordmark" aria-label="Block Blast home"><img src="./mark.svg" alt="">Block Blast</a>
     <nav aria-label="Main">
       <a href="#home">Project</a>
+      <a class="check-link" href="./check.html">Check</a>
       <a href="#code">Code <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg></a>
       <button id="theme" type="button" aria-label="Switch to light mode">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -46,25 +47,30 @@
           <button type="button" data-move="9">Move 9</button>
         </div>
       </div>
-      <div class="lead" id="datedLead">
-        <p class="run-span">44 days into one game of Block Blast</p>
-        <h1><span class="score-line"><span id="heroScore">524.51</span> trillion</span></h1>
-        <p class="deck">My best by hand is <strong>1.2 million</strong>. I used Claude to build a solver that reads my phone’s screen and swipes over USB.</p>
-      </div>
-      <div class="lead" id="phoneLead" hidden>
-        <p class="run-span" id="mirrorState" role="status">Connecting…</p>
-        <h1>
-          <span class="score-line"><span id="phoneScore">—</span> trillion</span>
-          <span class="feat-line" id="phonePace">Measuring pace…</span>
-        </h1>
-        <p class="deck" id="exactScore">Waiting for a screen reading</p>
-      </div>
-      <div class="run-evidence">
-        <a class="score-strip" href="#score" aria-haspopup="dialog">
-          <span class="crown"><img width="1080" height="2400" src="./media/game51-524T.png" id="game51Proof" alt="The Pixel shows 524,512,616,958,111 points"></span>
-          <span>Phone screenshot ↗</span>
-        </a>
-        <figure class="rise" aria-label="One game from November 10 to December 24. Select a date to see what changed.">
+      <section class="journey" aria-label="Game 51 on my phone">
+        <div id="datedLead">
+          <p class="run-span"><span id="runDays">47</span> days into one game of Block Blast</p>
+          <h1><span class="score-line" id="runScore">615.41 trillion</span></h1>
+          <p class="deck">My best by hand is <strong>1.2 million</strong>. I used Claude to build a solver that reads my phone’s screen and drags the pieces over USB.</p>
+          <div id="liveAction" hidden>
+            <a id="watchLive" href="#live" aria-describedby="liveStamp">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <rect x="10" y="10" width="4" height="4" rx="1" fill="currentColor" stroke="none"/>
+                <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/>
+              </svg>
+              <span>Live view</span>
+            </a>
+            <span id="liveStamp">Connecting…</span>
+          </div>
+        </div>
+        <figure class="phone-archive">
+          <a id="openScreen" data-score="615,413,473,617,916 points" href="./media/days/1227.png" aria-label="Enlarge December 27 screenshot">
+            <img id="dayScreen" data-day="1227" src="./media/days/1227.png" alt="Game 51 on December 27 at 7:52 PM Eastern" width="1080" height="2400" fetchpriority="high">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6 6M4 20l6-6" stroke="currentColor" fill="none" stroke-width="2"/></svg>
+          </a>
+          <figcaption id="dayStamp">Dec 27 · 7:52 PM ET</figcaption>
+        </figure>
+        <figure class="rise" aria-label="Game 51 daily scores">
           <div class="plot">
             <svg id="risePlot" viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
               <defs>
@@ -84,20 +90,59 @@
             <span id="riseGuide" aria-hidden="true"></span>
             <span id="riseMark" aria-hidden="true"></span>
             <div class="reading">
-              <output id="riseRead" for="riseSeek" aria-live="off"></output>
-              <span id="riseNote"></span>
+              <output id="riseRead" for="riseSeek" aria-live="off">Dec 27 · 615.41T</output>
+              <span id="riseNote">Drag through the daily screenshots</span>
             </div>
-            <input id="riseSeek" type="range" min="0" max="1000" value="1000" aria-label="Explore the Game 51 score by date">
+            <input id="riseSeek" type="range" min="0" max="47" value="47" aria-label="Choose a phone screenshot by day">
           </div>
-          <figcaption class="axis" aria-label="Milestones in this game">
-            <button type="button" data-at="2026-11-11T18:39:00-05:00" data-note="We taught the solver to look two deals ahead.">Nov 11</button>
-            <button type="button" data-at="2026-11-22T17:52:00-05:00" data-note="We stopped rereading a 3 GB log on every restart.">Nov 22</button>
-            <button type="button" data-at="2026-12-03T11:20:00-05:00" data-note="I stopped the experiments. The solver kept playing." aria-pressed="true">Dec 3</button>
-            <button type="button" data-at="2026-12-24T03:26:16-05:00" data-note="One game, 1,890,175 sets of three pieces.">Dec 24</button>
+          <figcaption class="axis">
+            <button data-index="0">Nov 10</button><button data-index="14">Nov 24</button>
+            <button data-index="30">Dec 10</button><button data-index="47">Dec 27</button>
           </figcaption>
+          <div class="day-actions">
+            <button id="playDays" aria-pressed="false" type="button" disabled><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path class="start" d="M2 1l12 7-12 7z"/><path class="stop" d="M2 1h4v14H2zm8 0h4v14h-4z"/></svg><span>Play timeline</span></button>
+          </div>
         </figure>
+      </section>
+      <section class="investigate">
+        <div class="relay-copy">
+          <h2>Four hours, 23,898 moves.</h2>
+          <p>I saved two screenshots four hours apart. Your browser can replay the moves in between and compare the result with the second screen.</p>
+          <a class="check-link" href="./check.html">Check the moves <span aria-hidden="true">→</span></a>
+        </div>
+        <a class="bridge" href="./check.html" aria-label="Compare the starting and finishing screens">
+          <span><img loading="lazy" src="./media/start-520.png" alt="Board at 520 trillion"></span>
+          <svg viewBox="0 0 96 28" aria-hidden="true"><path d="M3 14H91M79 2l12 12-12 12" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+          <span><img loading="lazy" src="./media/game51-524T.png" alt="Board at 524 trillion"></span>
+        </a>
+      </section>
+      <details id="decision">
+        <summary>Which piece goes first? <span>18 opening moves. One solution.</span></summary>
+        <div id="puzzle"></div>
+      </details>
+      <section class="plays">
+        <div class="relay-copy" id="clipLead">
+          <h2>One clear was worth 1.2 billion points.</h2>
+          <a id="bigClear" href="./media/days/billion.png" aria-label="Open the December 17 phone screenshot showing a clear worth 1,199,043,070 points">
+            <img src="./media/days/billion.png" width="540" height="1200" loading="lazy" alt="+1,199,043,070">
+          </a>
+          <p>That’s about a thousand times my best game by hand. Each line adds to a combo, which makes the next clear worth more.</p>
+          <p>By December 24 the combo had reached 3,307,450. Open this screen to follow the next 54 moves.</p>
+        <a class="score-strip" href="#score" aria-haspopup="dialog">
+          <span class="crown"><img width="1080" height="2400" src="./media/game51-524T.png" id="game51Proof" alt="The Pixel shows 524,512,616,958,111 points"></span>
+          <span>Dec 24 screen ↗</span>
+        </a>
+        </div>
+      <div class="lead" id="phoneLead" hidden>
+        <p class="run-span" id="mirrorState" role="status">Connecting…</p>
+        <h1>
+          <span class="score-line"><span id="phoneScore">—</span> trillion</span>
+          <span class="feat-line" id="phonePace">Measuring pace…</span>
+        </h1>
+        <p class="deck" id="exactScore">Waiting for a screen reading</p>
+        <p class="save-delay">Play slows down because Block Blast rewrites part of the game’s history after every move. The longer the history gets, the longer each save takes. I’d need root access to change that, and unlocking this Pixel’s bootloader would wipe the save.</p>
       </div>
-      <figure class="kinetic" aria-label="Recorded gameplay reconstructed from phone moves">
+      <figure class="kinetic" aria-label="Board reconstructed from phone moves">
         <div class="poster">
           <div class="still">
             <svg viewBox="0 0 340 340" role="img" aria-label="Moves 3 and 9, just before the clear. The gold square completes the top three rows and the left three columns.">
@@ -124,13 +169,13 @@
             setTimeout(() => { retryReplay.hidden = false; }, 4000);
           </script>
         </div>
+        <span class="replay-source">Redrawn from the phone’s move log</span>
         <div class="channel">
           <label class="choose"><select id="clip" aria-label="Choose a Game 51 replay"></select>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
           </label>
-          <button id="follow" aria-pressed="false" type="button" hidden>Live</button>
         </div>
-        <canvas id="matrix" data-feed="" width="1080" height="1440" role="img" aria-label="Game 51. Recorded moves and timing, with illustrative colors."></canvas>
+        <canvas id="matrix" data-feed="" data-screen="" width="1080" height="1440" role="img" aria-label="Game 51. Recorded moves and timing, with illustrative colors."></canvas>
         <div class="mirrorRow" hidden><span id="mirrorStamp">Connecting…</span><button id="mirrorPause" type="button">Pause</button></div>
         <figcaption class="transport">
           <div class="transport-bar">
@@ -160,9 +205,9 @@
             <span class="replay-note"><span id="replayNote">Dec 24</span></span>
             <a id="solveTray" href="#position">Step through ↗</a>
           </div>
-          <span class="replay-source">Redrawn from the phone’s move log</span>
         </figcaption>
       </figure>
+      </section>
       <section class="relay" aria-labelledby="relayTitle">
         <div class="relay-copy">
           <h2 id="relayTitle">12 weeks of experiments</h2>
@@ -200,6 +245,11 @@
         </figure>
       </section>
     </section>
+    <dialog id="capture" aria-label="Pixel screen">
+      <button type="button" aria-label="Close" autofocus>×</button>
+      <img alt="" hidden>
+      <p></p>
+    </dialog>
     <dialog id="photo" data-clear-src="./media/game51-230T.png" aria-label="Game 51 phone screenshot">
       <button type="button" id="closePhoto" aria-label="Close screenshot" autofocus>×</button>
       <button type="button" id="zoom" aria-label="Zoom screenshot" aria-pressed="false"><img alt=""></button>
@@ -254,6 +304,10 @@ plan = Solver('hard').solve(
 for move in plan.moves:
     print(move.piece, move.y + 1, move.x + 1)</code></pre>
           </div>
+        </details>
+        <details class="recipe">
+          <summary>How the controller kept up</summary>
+          <p>By November 22 the move log was 3 GB. Every time the controller stopped, the program watching it read the whole file to get the last 100 lines. After we changed it to read just the last 2 MB, its peak memory use dropped from 5.1 GB to 76 MB.</p>
         </details>
         <details class="recipe">
           <summary>Android controller</summary>
@@ -346,7 +400,8 @@ for move in plan.moves:
     </section>
   </main>
   <footer class="shell credit"><span>By <a href="https://github.com/Captain-Skippy" rel="noreferrer">CJ Horning</a></span>
-    <a href="#home">Block Blast · Dec 24, 2026</a></footer>
-  <script type="module" src="./app.js?v=2"></script>
+    <a href="#home">Block Blast · Dec 27, 2026</a></footer>
+  <script src="./journey.js?v=6"></script>
+  <script type="module" src="./app.js?v=6"></script>
 </body>
 </html>

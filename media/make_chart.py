@@ -37,12 +37,13 @@ def label(draw, x, y, text, size, weight=550, color=PAPER, tracking=-.035):
 
 def main():
     doc = json.loads((DOCS / 'data/games.json').read_text())
-    snap = json.loads((DOCS / 'data/live.json').read_text())
+    days = json.loads((DOCS / 'data/days.json').read_text())
     run = next(g for g in doc['games'] if g['g'] == 51)
-    high = snap['score'] / 1e9
     start = run['pts'][0][0]
-    end, last = run['pts'][-1]
-    assert abs(last-high) < .001 and end == snap['updated_unix']
+    end = days[-1]['t']
+    high = days[-1]['score'] / 1e9
+    elapsed = (end - start) // 86400
+    points = [(start, 0)] + [(d['t'], (d['score'] or d['estimate']) / 1e9) for d in days]
     left, right, top, base = 82, 1500, 102, 692
 
     def point(t, score):
@@ -52,7 +53,7 @@ def main():
     # One game. Calendar time and score are both linear.
     image = Image.new('RGB', (WIDTH*S, HEIGHT*S), INK)
     draw = ImageDraw.Draw(image)
-    curve = [point(t, v) for t, v in run['pts']]
+    curve = [point(t, v) for t, v in points]
     mask = Image.new('L', image.size)
     ImageDraw.Draw(mask).polygon(curve+[(right*S, base*S), (curve[0][0], base*S)], fill=255)
     mosaic = Image.new('RGB', image.size, '#202964')
@@ -69,8 +70,8 @@ def main():
     for r, c in [(36, '#4b4133'), (26, INK), (19, GOLD)]:
         draw.rounded_rectangle((x-r*S, y-r*S, x+r*S, y+r*S), radius=r*S//3, fill=c)
 
-    label(draw, 78, 113, f"{int(snap['total_days'])} days into one game of Block Blast", 57, 540)
-    label(draw, 68, 286, f"{snap['score_t']:.2f} trillion", 162, 680, GOLD, -.05)
+    label(draw, 78, 113, f"{elapsed} days into one game of Block Blast", 57, 540)
+    label(draw, 68, 286, f"{high / 1000:.2f} trillion", 162, 680, GOLD, -.05)
     label(draw, 78, 380, "My best by hand was 1.2 million", 50, 500, PALE)
     for t, dx in [(start, -4), ((start+end)/2, -78), (end, -134)]:
         x=point(t, 0)[0]

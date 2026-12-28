@@ -20,34 +20,58 @@ async function check(page) {
   await page.waitForSelector('canvas#matrix');
   await page.waitForFunction(() => document.getElementById('scrub').hasAttribute('aria-valuetext'));
   assert.equal(await page.inputValue('#clip'), moments[0].id);
-  assert.equal(await page.isVisible('#follow'), false);
+  assert.equal(await page.isVisible('#watchLive'), false);
+  assert.equal(await page.locator('.kinetic [href="#live"], #follow').count(), 0);
+  assert.equal(await page.locator('video, #filmLink').count(), 0);
+  await page.click('#bigClear');
+  await page.waitForSelector('#capture[open] img');
+  assert.match(await page.innerText('#capture p'), /1,199,043,070/);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {location.hash = 'live';});
+  await page.waitForFunction(() => location.hash === '#home');
+  await page.waitForSelector('#datedLead');
   await page.waitForSelector('#riseLine[d]');
   assert.match(await page.innerText('#datedLead'), /1\.2 million/);
   assert.doesNotMatch(await page.innerText('.mast'), /solver/i);
-  assert.ok((await page.locator('#matrix').boundingBox()).y < (await page.locator('.rise').boundingBox()).y);
+  assert.ok((await page.locator('#dayScreen').boundingBox()).y < (await page.locator('#matrix').boundingBox()).y);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  assert.match(await page.innerText('#riseRead'), /Dec 3 · ≈141\.79T/);
-  assert.match(await page.innerText('#riseNote'), /stopped the experiments/);
   const milestones = page.locator('.axis button');
   assert.equal(await milestones.count(), 4);
-  for (const [i, label] of ['Nov 11','Nov 22','Dec 3','Dec 24'].entries()) {
+  for (const [i, label] of ['Nov 10','Nov 24','Dec 10','Dec 27'].entries()) {
     const button = milestones.nth(i);
-    await button.click();
+    await button.evaluate(b => b.click());
     assert.equal(await button.getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('.axis [aria-pressed="true"]').count(), 1);
     assert.ok((await page.innerText('#riseRead')).startsWith(label + ' · '));
-    assert.equal(await page.innerText('#riseNote'), await button.getAttribute('data-note'));
   }
-  assert.match(await page.innerText('#riseRead'), /Dec 24 · 524\.51T/);
   await page.locator('#riseSeek').press('Home');
-  assert.match(await page.innerText('#riseRead'), /Nov 10/);
-  const start = await page.innerText('#riseRead');
+  assert.match(await page.innerText('#riseRead'), /Nov 10 · ≈/);
   await page.locator('#riseSeek').press('ArrowRight');
-  assert.notEqual(await page.innerText('#riseRead'), start);
-  await page.locator('#riseSeek').click();
-  assert.match(await page.innerText('#riseRead'), /Dec 2/);
+  assert.match(await page.innerText('#riseRead'), /Nov 11/);
   await page.locator('#riseSeek').press('End');
-  assert.match(await page.innerText('#riseRead'), /Dec 24 · 524\.51T/);
+  assert.match(await page.innerText('#riseRead'), /Dec 27 · 615\.41T/);
+  await page.click('#playDays');
+  await page.waitForFunction(() => document.getElementById('dayScreen').dataset.day==='1110');
+  await page.click('#playDays');
+  await page.click('#openScreen');
+  await page.waitForSelector('#capture[open]');
+  await page.keyboard.press('Escape');
+  await page.click('.axis button:last-child');
+  await page.click('.mast .check-link');
+  const verifier = page.frameLocator('#verify');
+  await verifier.locator('#tamper:enabled').waitFor();
+  await verifier.getByText('All three checks pass.',{exact:true}).waitFor({state:'attached'});
+  await verifier.locator('#tamper').click();
+  assert.match(await verifier.locator('#verdict').innerText(), /changed log fails/);
+  await verifier.locator('#tamper').click();
+  assert.equal(await verifier.locator('#verdict').innerText(), 'All three checks pass.');
+  await verifier.locator('.wordmark').click();
+  await page.click('#decision summary');
+  await page.click('.in-log');
+  assert.equal(await verifier.locator('#seek').inputValue(), '8254');
+  await verifier.locator('.wordmark').click();
+  await page.click('#decision summary');
+  await page.waitForSelector('#verify',{state:'hidden'});
   assert.equal(await page.isVisible('#home'), true);
   const mast = () => page.locator('.mast, .wordmark, .mast nav').evaluateAll(
     els => els.map(el => [el.innerText, el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]));
@@ -60,7 +84,7 @@ async function check(page) {
   assert.match(await page.innerText('.kinetic'), /Redrawn from the phone’s move log/);
   assert.doesNotMatch(await page.innerText('#home'), /first 50 combined/);
   assert.equal(await page.locator('.backstory, #home [href="#clear"]').count(), 0);
-  assert.deepEqual(await page.locator('.mast nav a').evaluateAll(els => els.map(a => a.hash)), ['#home', '#code']);
+  assert.deepEqual(await page.locator('.mast nav a').evaluateAll(els => els.map(a => a.hash)), ['#home', '#verify', '#code']);
   assert.equal(await page.locator('#report, a[href="#report"], a[href$=".pdf"]').count(), 0);
   await page.click('#home [href="#code"]');
   await page.waitForSelector('#code');
@@ -288,6 +312,65 @@ async function checkSharedClear(browser) {
   }
 }
 
+// Simulate the optional HTTPS deployment with local files only.
+async function checkLive(browser) {
+  const root = 'https://project.test/';
+  const page = await browser.newPage({ viewport: {width: 320, height: 640}, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(10000);
+  const fs = require('node:fs');
+  const site = path.resolve(__dirname, '../docs');
+  const home = fs.readFileSync(path.join(site,'index.html'), 'utf8')
+    .replace('data-feed=""','data-feed="./feed.json"').replace('data-screen=""','data-screen="./current.png"');
+  const now = (require('../docs/data/days.json').at(-1).t + 60) * 1000;
+  await page.clock.setFixedTime(now);
+  let moving = true;
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.protocol === 'blob:') return route.continue();
+    if (url.origin + '/' !== root) return route.abort();
+    if (url.pathname === '/') return route.fulfill({contentType:'text/html',body:home});
+    if (url.pathname === '/current.png') {
+      assert.equal(route.request().headers()['x-phone-screen'], 'refresh');
+      return route.fulfill({path:path.join(site,'media/days/1227.png'),headers:{
+        'X-Screen-Time':String(now/1000), 'X-Screen-Score':'615413473617916'
+      }});
+    }
+    if (url.pathname === '/feed.json') {
+      return route.fulfill({ json: {
+        sampledMs:now, score:616000000000000, scoreMs:now, startMs:now-11000,
+        lastMs:moving ? now-500 : now-60000, trays:replay.slice(0,5), traysPerMinute:28,
+      } });
+    }
+    return route.fulfill({path:path.join(site,url.pathname)});
+  });
+  await page.goto(root);
+  await page.waitForSelector('#liveAction.ready');
+  await page.waitForSelector('#dayScreen[data-day^="screen-"]');
+  assert.equal(await page.innerText('#riseRead'),'Now · 616.00T');
+  await page.click('#openScreen');
+  assert.match(await page.innerText('#capture p'),/615,413,473,617,916 points/);
+  await page.click('#capture button');
+  await page.click('.axis button:first-child');
+  await page.waitForSelector('#dayScreen[data-day="1110"]');
+  await page.click('.axis button:last-child');
+  await page.waitForSelector('#dayScreen[data-day^="screen-"]');
+  assert.equal(await page.locator('a[href="#live"]').count(), 1);
+  assert.equal(await page.innerText('#runScore'), '616.00 trillion');
+  assert.ok(await page.locator('#watchLive').evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
+  await page.click('#watchLive');
+  await page.waitForSelector('#mirrorState.fresh');
+  await page.waitForSelector('#matrix');
+  assert.ok(!await page.isVisible('#clip'));
+  assert.match(await page.innerText('#phoneLead .save-delay'), /root access/);
+  moving = false;
+  await page.click('nav [href="#home"]');
+  await page.waitForSelector('#liveAction:not(.ready) #watchLive');
+  assert.match(await page.innerText('#liveStamp'), /Waiting for moves/);
+  assert.equal(await page.innerText('#riseRead'),'Latest · 616.00T');
+  assert.equal(await page.innerText('#runScore'), '616.00 trillion');
+  await page.close();
+}
+
 async function main() {
   assert(process.argv[2], 'Pass the path to a file built by tools/standalone.py.');
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
@@ -297,6 +380,7 @@ async function main() {
       viewport: { width: 390, height: 844 },
       reducedMotion: 'reduce',
     });
+    await checkLive(browser);
     await checkSharedClear(browser);
     await check(page);
     console.log('Project and Code navigation, legacy links, offline replays, solver, screenshots and chart passed.');

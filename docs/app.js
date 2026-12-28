@@ -743,12 +743,10 @@ function mountReplay(shows, catalog) {
   const solveTray = document.getElementById('solveTray');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const select = document.getElementById('clip');
-  const follow = document.getElementById('follow');
   const photo = document.getElementById('photo');
   const proof = document.getElementById('game51Proof');
   let openingStill = false;
   const canMirror = !!canvas.dataset.feed && location.protocol === 'https:';
-  follow.hidden = !canMirror;
   const mirror = mirrorPhone(canvas, (trays, colors) =>
     createReplay(trays, catalog, { illustrated: true, colors }),
   );
@@ -885,13 +883,11 @@ function mountReplay(shows, catalog) {
     }
     if (!show) choose(shows[0]);
     if (wasLive && !live) lastImage = null;
-    follow.setAttribute('aria-pressed', String(live));
-    follow.textContent = live ? 'Replay' : 'Live';
-    document.getElementById('datedLead').hidden = live;
+    root.querySelector('.channel').hidden = live;
+    document.getElementById('clipLead').hidden = live;
     document.getElementById('phoneLead').hidden = !live;
     root.querySelector('.transport').hidden = live;
     root.querySelector('.mirrorRow').hidden = !live;
-    root.classList.toggle('watching', live);
     sync();
     // Only swap out the static board after a successful synchronous paint.
     home.classList.add('replay-ready');
@@ -899,9 +895,6 @@ function mountReplay(shows, catalog) {
   }
   select.onchange = () => {
     location.hash = select.value;
-  };
-  follow.onclick = () => {
-    location.hash = live ? 'home' : 'live';
   };
   choose(shows[0]);
   slider.oninput = () => seek(Number(slider.value) - 1);
@@ -926,7 +919,7 @@ function mountReplay(shows, catalog) {
     }
   };
   document.addEventListener('visibilitychange', sync);
-  return { source, sync };
+  return { source, sync, canMirror };
 }
 
 async function readData(name) {
@@ -959,76 +952,6 @@ function setupTheme() {
     if (restore) root.dataset.theme = restore;
     restore = null;
   });
-}
-
-function fmtScoreB(b) {
-  if (b >= 1000) return `${(b / 1000).toFixed(2)}T`;
-  if (b >= 1) return `${b.toFixed(b >= 100 ? 0 : 1)}B`;
-  if (b >= 0.001) return `${(b * 1000).toFixed(1)}M`;
-  return `${Math.round(b * 1e9).toLocaleString()}`;
-}
-
-// Use the nearest logged sample for each milestone. Only the last value
-// is the exact screenshot reading. The line between samples is visual.
-function drawRise(games) {
-  const pts = games.find(g => g.g === 51).pts;
-  const start = pts[0][0];
-  const end = pts.at(-1)[0];
-  const peak = pts.at(-1)[1];
-  const x = t => (t - start) / (end - start);
-  const y = b => 224 - 208 * b / peak;
-  const path = 'M' + pts.map(([t,b]) =>
-    (600 * x(t)).toFixed(2) + ',' + y(b).toFixed(2)).join('L');
-  document.getElementById('riseLine').setAttribute('d', path);
-  document.getElementById('riseArea').setAttribute('d', path + 'L600,224Z');
-
-  const seek = document.getElementById('riseSeek');
-  const plot = seek.closest('.plot');
-  const read = document.getElementById('riseRead');
-  const note = document.getElementById('riseNote');
-  const fmt = new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', month:'short', day:'numeric' });
-  const closest = time => pts.reduce((a, p) => Math.abs(time - p[0]) < Math.abs(time - a[0]) ? p : a);
-  const events = [...document.querySelectorAll('.axis button')].map(button => {
-    const sample = closest(Date.parse(button.dataset.at) / 1000);
-    const dot = document.createElement('span');
-    dot.className = 'stop-dot';
-    dot.style.left = x(sample[0]) * 100 + '%';
-    dot.style.top = y(sample[1]) / 2.4 + '%';
-    plot.insertBefore(dot, read.parentNode);
-    button.style.setProperty('--at', dot.style.left);
-    button.setAttribute('aria-controls', 'riseRead riseNote');
-    button.addEventListener('click', () => select(sample));
-    return {button, sample};
-  });
-  let current;
-  function select(sample) {
-    current = sample;
-    const [t, b] = sample;
-    plot.style.setProperty('--at', x(t) * 100 + '%');
-    plot.style.setProperty('--score', y(b) / 2.4 + '%');
-    seek.value = Math.round(x(t) * seek.max);
-    const score = (t === end || t === start ? '' : '≈') + fmtScoreB(b);
-    read.textContent = fmt.format(t * 1000) + ' · ' + score;
-    const event = events.find(e => e.sample === sample);
-    note.textContent = event ? event.button.dataset.note : 'Pick a date below for milestones.';
-    for (const e of events) e.button.setAttribute('aria-pressed', String(e === event));
-    seek.setAttribute('aria-valuetext', read.textContent + (event ? '. ' + note.textContent : ''));
-  }
-  seek.addEventListener('input', () => {
-    const fraction = Number(seek.value) / seek.max;
-    const hit = events.find(e => Math.abs(x(e.sample[0]) - fraction) * seek.clientWidth < 8);
-    if (fraction === 0) select(pts[0]);
-    else select(hit?.sample || closest(start + fraction * (end - start)));
-  });
-  // A one-pixel nudge can land on the same sparse sample indefinitely.
-  seek.addEventListener('keydown', event => {
-    const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const i = pts.indexOf(current);
-    select(pts[Math.max(0, Math.min(pts.length - 1, i + step))]);
-  });
-  select(events.find(e => e.button.getAttribute('aria-pressed') === 'true')?.sample || pts.at(-1));
 }
 
 async function main() {
@@ -1078,11 +1001,6 @@ async function main() {
   }
   const player = mountReplay([...moments, snapshot], pieces.pieces);
 
-  readData('games').then(data => {
-    drawRise(data.games);
-  }).catch(() => {
-    document.querySelector('.rise').hidden = true;
-  });
   let solver;
   function getSolver(trayIndex) {
     if (!solver) solver = initSolver(pieces.pieces, replay, game50, shapes, trayIndex);
@@ -1093,7 +1011,7 @@ async function main() {
   function route(fromScreen = false) {
     let id = location.hash.slice(1);
     // Keep bookmarks from the previous site working.
-    if (['report', 'story', 'game50', 'history', 'telemetry'].includes(id)) {
+    if ((id === 'live' && !player.canMirror) || ['report', 'story', 'game50', 'history', 'telemetry'].includes(id)) {
       id = 'home';
       history.replaceState(null, '', '#home');
     }
@@ -1102,13 +1020,16 @@ async function main() {
     const name = position ? 'solver' : id === 'local-code' ? 'code' : id;
     const current = pages.find(p=>p.id===name) || pages[0];
     const keepPlayerInPlace = current.id === 'home' && !current.hidden &&
-      (id === 'live' || id === 'replay' || id.startsWith('moment-') || (id === 'home' && document.activeElement?.id === 'follow'));
+      (id === 'live' || id === 'replay' || id.startsWith('moment-'));
     for (const page of pages) page.hidden = page !== current;
     const activeNav = current.id === 'code' ? '#code' : '#home';
     document.querySelectorAll('.mast nav a').forEach(a=>{
       if (a.hash === activeNav) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
+    const focused = id === 'replay' || id === 'live' || id.startsWith('moment-');
+    current.classList.toggle('clip-only', focused);
+    if (!focused) document.getElementById('home').classList.remove('clip-only');
     player.source(id, fromScreen);
     const panel = document.getElementById('solver');
     panel.classList.toggle('from-replay', !!position);
@@ -1120,6 +1041,10 @@ async function main() {
       const reel = document.querySelector('.kinetic');
       const target = reel.offsetHeight <= innerHeight ? reel : reel.querySelector('canvas');
       target.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return;
+    }
+    if (keepPlayerInPlace && focused) {
+      window.scrollTo(0, 0);
       return;
     }
     if (current.hidden || keepPlayerInPlace) return;

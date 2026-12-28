@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check the moves</title>
+  <meta name="description" content="Two screenshots from my phone, four hours apart, and the 23,898 logged moves between them. Your browser replays every move and compares the result with the second screenshot.">
+  <script>
+    try {
+      if (localStorage.getItem('blockblast-theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch { /* Storage can be disabled for offline files. */ }
+  </script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./check.css?v=1">
+</head>
+<body>
+  <header class="mast shell">
+    <a href="./#home" class="wordmark" aria-label="Block Blast home"><img src="./mark.svg" alt="">Block Blast</a>
+    <nav aria-label="Main">
+      <a href="./#home">Project</a>
+      <a class="check-link" href="./check.html" aria-current="page">Check</a>
+      <a href="./#code">Code <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg></a>
+      <button id="theme" type="button" aria-label="Switch to light mode">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g class="sun"><rect x="7.5" y="7.5" width="9" height="9" rx="2.5" transform="rotate(12 12 12)"/>
+            <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></g>
+          <path class="moon" d="M21 13.6A9.2 9.2 0 0 1 10.4 3a9.2 9.2 0 1 0 10.6 10.6Z"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="shell check" id="check">
+    <div class="check-lead">
+      <h1>Check the moves</h1>
+      <p class="check-deck">Two screenshots from my phone, four hours apart. The log has <span class="nw">23,898 moves</span> between them. Your browser replays every one.</p>
+    </div>
+
+    <section class="check-play" aria-label="Replay">
+      <figure class="stage" id="stage" data-view="start">
+        <div class="stage-count" aria-hidden="true">
+          <span class="stage-word" id="countWord">Move</span>
+          <span class="stage-num" id="countNum">0</span>
+          <span class="stage-of" id="countOf">of 23,898</span>
+        </div>
+        <img class="shot" id="shotStart" src="./media/start-520.png" width="1080" height="2400" decoding="sync"
+          alt="Phone screenshot from December 23 at 11:25 PM. The crown reads 520,185,581,270,902. Eight squares on the board are filled.">
+        <img class="shot" id="shotEnd" src="./media/game51-524T.png" width="1080" height="2400" decoding="sync"
+          alt="Phone screenshot from December 24 at 3:26 AM. The crown reads 524,512,616,958,111. Twenty-two squares on the board are filled.">
+        <div class="cells" id="cells" aria-hidden="true"></div>
+      </figure>
+
+      <div class="says">
+        <p id="caption">Loading the move log…</p>
+        <button type="button" class="quiet" id="marks" hidden>Hide outlines</button>
+        <button type="button" class="quiet" id="undo" hidden>Put it back</button>
+      </div>
+
+      <div class="drive">
+        <button type="button" class="go" id="play" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="i-pause" d="M6.5 4.5h3.5v15H6.5zm7.5 0h3.5v15H14z"/>
+            <path class="i-go" d="M7 4.5l13 7.5-13 7.5z"/>
+          </svg>
+          <span id="playLabel">Replay all 23,898 moves</span>
+        </button>
+        <button type="button" class="step" id="prev" aria-label="Previous move" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zm12 0-9.5 7 9.5 7z"/></svg>
+        </button>
+        <button type="button" class="step" id="next" aria-label="Next move" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l9.5 7L6 19zm9.5 0H18v14h-2.5z"/></svg>
+        </button>
+      </div>
+      <div class="span">
+        <button type="button" class="end" id="toStart" aria-label="Go to the first screenshot"></button>
+        <div class="track">
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+          <input type="range" id="seek" min="0" max="23898" value="0" step="1" aria-label="Move" disabled>
+        </div>
+        <button type="button" class="end" id="toEnd" aria-label="Go to the second screenshot"></button>
+        <span class="when">Dec 23, 11:25 PM</span>
+        <span class="when">Dec 24, 3:26 AM</span>
+      </div>
+
+      <button type="button" class="quiet six" id="six" disabled>Jump to a six-line clear</button>
+    </section>
+
+    <div class="check-read">
+      <section aria-labelledby="checksTitle">
+        <h2 id="checksTitle">What gets checked</h2>
+        <ol class="checks" id="checks">
+          <li data-state="wait" id="rowStart">
+            <button type="button" data-go="start">
+              <span class="tick" aria-hidden="true"></span>
+              <span class="what"><strong>The first screenshot</strong>
+                <span class="how">Reading the board from its pixels…</span></span>
+              <span class="see">Show</span>
+            </button>
+          </li>
+          <li data-state="wait" id="rowMoves">
+            <button type="button" data-go="replay">
+              <span class="tick" aria-hidden="true"></span>
+              <span class="what"><strong>Every move</strong>
+                <span class="how">Replaying the log…</span></span>
+              <span class="see">Replay</span>
+            </button>
+          </li>
+          <li data-state="wait" id="rowEnd">
+            <button type="button" data-go="end">
+              <span class="tick" aria-hidden="true"></span>
+              <span class="what"><strong>The second screenshot</strong>
+                <span class="how">Waiting for the replay…</span></span>
+              <span class="see">Show</span>
+            </button>
+          </li>
+        </ol>
+        <p class="sr" id="verdict" role="status"></p>
+      </section>
+
+      <section class="break" aria-labelledby="breakTitle">
+        <h2 id="breakTitle">Try to break it</h2>
+        <p>Put one piece in a different legal spot. See how far the remaining moves get.</p>
+        <button type="button" class="alt" id="tamper" disabled>Move one piece</button>
+        <p class="outcome" id="outcome" role="status"></p>
+      </section>
+
+      <section class="scope" aria-labelledby="scopeTitle">
+        <h2 id="scopeTitle">What this covers</h2>
+        <ul>
+          <li>Four hours of one game, from Dec 23 at 11:25 PM to Dec 24 at 3:26 AM Eastern.</li>
+          <li>The check covers where each piece fits and which lines clear. It can’t verify the score or how the game picked the pieces.</li>
+          <li>A matching board can’t tell you who played or what happened outside these four hours.</li>
+          <li>Both screenshots are the phone’s own screen, with the edges masked for privacy.</li>
+        </ul>
+        <details>
+          <summary>Run it yourself</summary>
+          <p>The <a class="inline-link" href="./data/check.bin" download>move log</a> uses 14 bytes per deal. The first eight store the board, followed by a shape and a square for each piece. The <a class="inline-link" href="./check.js">script on this page</a> is the whole check.</p>
+          <p>Open the full-size <a class="inline-link" href="./media/start-520.png">first</a> and <a class="inline-link" href="./media/game51-524T.png">second</a> screenshots.</p>
+        </details>
+      </section>
+    </div>
+
+    <noscript><p class="nojs">The check runs in your browser, so this page needs JavaScript.</p></noscript>
+  </main>
+
+  <footer class="shell credit"><span>By <a href="https://github.com/Captain-Skippy" rel="noreferrer">CJ Horning</a></span>
+    <a href="./#home">Block Blast · Dec 27, 2026</a></footer>
+  <script type="module" src="./check.js?v=1"></script>
+</body>
+</html>

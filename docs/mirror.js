@@ -18,6 +18,68 @@ export function mirrorPhone(canvas, makeReplay) {
     paused = false;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const number = new Intl.NumberFormat('en-US');
+  const clock = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
+  const runStart = Date.parse('2026-11-10T01:32:00-05:00');
+  const headline = el('runScore'), days = el('runDays');
+  let lastReading;
+
+  function freshness(d) {
+    const recent = (stamp, limit) => Number.isSafeInteger(stamp) &&
+      stamp <= d.sampledMs + 1000 && d.sampledMs - stamp < limit;
+    return {
+      fresh: recent(d.lastMs, 12000) && Array.isArray(d.trays) && d.trays.length > 0 &&
+        d.trays.length <= 80 && Number.isSafeInteger(d.startMs),
+      goodScore: Number.isSafeInteger(d.score) && d.score > 0 && recent(d.scoreMs, 18000),
+    };
+  }
+
+  // Keep the entry point in place even during a short gap in phone readings.
+  function updateLead(data, fallback = 'Waiting for moves') {
+    const {fresh, goodScore} = data ? freshness(data) : {};
+    window.dispatchEvent(new CustomEvent('score-reading', {
+      detail: fresh && goodScore ? {score:data.score, t:data.scoreMs / 1000} : null,
+    }));
+    el('liveAction').classList.toggle('ready', !!fresh);
+    el('watchLive').querySelector('span').textContent = fresh ? 'Watch live' : 'Live view';
+    if (fresh && goodScore) {
+      headline.textContent = (data.score / 1e12).toFixed(2) + ' trillion';
+      days.textContent = Math.floor((data.scoreMs - runStart) / 86400000);
+      lastReading = clock.format(data.scoreMs) + ' ET';
+      el('liveStamp').textContent = 'Score at ' + lastReading;
+    } else {
+      const status = fresh ? 'Waiting for score' : fallback;
+      el('liveStamp').textContent = lastReading ? status + ' · Last score at ' + lastReading : status;
+    }
+  }
+
+  let previewRequest;
+  async function preview() {
+    previewRequest?.abort();
+    previewRequest = null;
+    if (active || document.hidden) return;
+    const request = previewRequest = new AbortController();
+    const timeout = setTimeout(() => request.abort(), 4000);
+    try {
+      const data = await readFeed(request.signal);
+      if (previewRequest === request && !active) updateLead(data);
+    } catch {
+      if (previewRequest === request && !active) updateLead(null, 'Feed unavailable');
+    } finally { clearTimeout(timeout); }
+  }
+  if (endpoint && location.protocol === 'https:') {
+    el('liveAction').hidden = false;
+    preview();
+    setInterval(preview, 15000);
+    document.addEventListener('visibilitychange', preview);
+  }
+  async function readFeed(signal) {
+    const res = await window.fetch(endpoint, {cache:'no-store', signal, mode:'same-origin', credentials:'omit'});
+    if (!res.ok) throw Error('Unavailable');
+    const data = await res.json();
+    if (!Number.isSafeInteger(data.sampledMs) || Math.abs(Date.now() - data.sampledMs) > 90000)
+      throw Error('Stale feed');
+    return data;
+  }
   function status(text, ok = false) {
     line.textContent = text;
     line.classList.toggle('fresh', ok);
@@ -57,8 +119,7 @@ export function mirrorPhone(canvas, makeReplay) {
     const { sampledMs, score, scoreMs, traysPerMinute, lastMs, startMs, trays } = data;
     if (!Number.isSafeInteger(sampledMs) || !Array.isArray(trays) || trays.length > 80)
       throw Error('Invalid feed');
-    const fresh = sampledMs - lastMs < 12000 && lastMs <= sampledMs + 1000;
-    const goodScore = Number.isSafeInteger(score) && score > 0 && sampledMs - scoreMs < 18000;
+    const {fresh, goodScore} = freshness(data);
     const goodPace = Number.isInteger(traysPerMinute) && traysPerMinute >= 0;
     el('phoneScore').textContent = goodScore ? (score / 1e12).toFixed(3) : '—';
     el('exactScore').textContent = goodScore
@@ -75,7 +136,7 @@ export function mirrorPhone(canvas, makeReplay) {
         }) +
         ' ET'
       : 'No recent score';
-    if (!fresh || !trays.length || !Number.isSafeInteger(startMs)) {
+    if (!fresh) {
       status('Feed paused');
       anchor = null;
       return;
@@ -93,7 +154,7 @@ export function mirrorPhone(canvas, makeReplay) {
       const replay = makeReplay(trays, overlap?.before);
       previous = { ...replay, start: startMs, last: lastMs };
     }
-    status('Live · board 7s behind', true);
+    status('Live · 7-second delay', true);
     draw(now);
   }
   async function poll(id) {
@@ -102,14 +163,7 @@ export function mirrorPhone(canvas, makeReplay) {
     const timeout = setTimeout(() => controller.abort(), 3900);
     const sent = performance.now();
     try {
-      const res = await window.fetch(endpoint, {
-        cache: 'no-store',
-        signal: controller.signal,
-        mode: 'same-origin',
-        credentials: 'omit',
-      });
-      if (!res.ok) throw Error('Unavailable');
-      const data = await res.json();
+      const data = await readFeed(controller.signal);
       if (id === serial) receive(data, performance.now(), performance.now() - sent);
     } catch {
       if (id === serial) {
@@ -144,10 +198,14 @@ export function mirrorPhone(canvas, makeReplay) {
     if (active === enabled) return;
     active = enabled;
     if (enabled) {
+      previewRequest?.abort();
       canvas.style.visibility = 'hidden';
       previous = drawn = null;
       paused = false;
-    } else canvas.style.visibility = '';
+    } else {
+      canvas.style.visibility = '';
+      preview();
+    }
     sync();
   };
 }
