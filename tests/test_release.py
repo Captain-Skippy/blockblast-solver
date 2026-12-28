@@ -160,6 +160,7 @@ class ReleaseTests(unittest.TestCase):
         page = build()
         self.assertIsNone(re.search(r'(?:src=|href=|url\()["\x27]\./', page))
         self.assertNotIn('data:application/pdf;base64,', page)
+        self.assertNotIn('.workers.dev', page)
         self.assertNotIn("new Worker('./", page)
         self.assertIn('new Worker(URL.createObjectURL', page)
         start = page.index('const workerSource = ') + len('const workerSource = ')

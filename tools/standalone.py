@@ -19,7 +19,7 @@ def encode(path):
 
 def asset(match):
     path = SITE / match[1]
-    mime = {'.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2'}
+    mime = {'.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2'}
     return f'"data:{mime[path.suffix]};base64,{encode(path)}"'
 
 
@@ -53,7 +53,7 @@ def inline_module(match):
 
 
 def inline_assets(page):
-    return re.sub(r'"\./((?:media/(?:days/)?|fonts/)?[\w.-]+\.(?:png|svg|woff2))"', asset, page)
+    return re.sub(r'"\./((?:media/(?:days/)?|fonts/)?[\w.-]+\.(?:png|webp|svg|woff2))"', asset, page)
 
 
 def evidence(css):
@@ -97,12 +97,13 @@ def journey(page, css):
 
 def build():
     page = (SITE / 'index.html').read_text()
+    page = re.sub(r'<script id="publicRelay">.*?</script>', '', page, flags=re.S)
     page = re.sub(r'  <meta property="og:image.*?\n', '', page)
     css = (SITE / 'styles.css').read_text()
     page = re.sub(r'<link rel="stylesheet" href="\./styles\.css(?:\?v=\d+)?">', lambda _: f'<style>{css}</style>', page)
     page = journey(inline_assets(page), css)
     code = (SITE / 'app.js').read_text()
-    code = re.sub(r"^import (\{.*?\}) from '\./([\w.-]+)';$", inline_module, code, flags=re.M)
+    code = re.sub(r"^import (\{.*?\}) from '\./([\w.-]+)(?:\?v=\d+)?';$", inline_module, code, flags=re.M)
     code = code.replace("new Worker('./solver-worker.js', { type: 'module' })",
                         "new Worker(URL.createObjectURL(new Blob([workerSource], "
                         "{type:'text/javascript'})))")

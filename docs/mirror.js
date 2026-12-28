@@ -1,4 +1,4 @@
-// Optional same-origin feed. The offline build never contacts a server.
+// Public relay or optional private feed. The offline build never contacts a server.
 export function mirrorPhone(canvas, makeReplay) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const el = (id) => document.getElementById(id);
@@ -6,6 +6,8 @@ export function mirrorPhone(canvas, makeReplay) {
     stamp = el('mirrorStamp'),
     button = el('mirrorPause');
   const endpoint = canvas.dataset.feed;
+  const events = canvas.dataset.events;
+  const fallbackScreen = el('offlineScreen');
   const delay = 7000;
   let serial = 0,
     pending,
@@ -56,7 +58,7 @@ export function mirrorPhone(canvas, makeReplay) {
   async function preview() {
     previewRequest?.abort();
     previewRequest = null;
-    if (active || document.hidden) return;
+    if (events || active || document.hidden || !endpoint) return;
     const request = previewRequest = new AbortController();
     const timeout = setTimeout(() => request.abort(), 4000);
     try {
@@ -68,12 +70,14 @@ export function mirrorPhone(canvas, makeReplay) {
   }
   if (endpoint && location.protocol === 'https:') {
     el('liveAction').hidden = false;
-    preview();
-    setInterval(preview, 15000);
-    document.addEventListener('visibilitychange', preview);
+    if (!events) {
+      preview();
+      setInterval(preview, 15000);
+      document.addEventListener('visibilitychange', preview);
+    }
   }
   async function readFeed(signal) {
-    const res = await window.fetch(endpoint, {cache:'no-store', signal, mode:'same-origin', credentials:'omit'});
+    const res = await window.fetch(endpoint, {cache:'no-store', signal, mode:events?'cors':'same-origin', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error'});
     if (!res.ok) throw Error('Unavailable');
     const data = await res.json();
     if (!Number.isSafeInteger(data.sampledMs) || Math.abs(Date.now() - data.sampledMs) > 90000)
@@ -106,6 +110,7 @@ export function mirrorPhone(canvas, makeReplay) {
     const key = start + f.down + (next && i % 3 === 2 && t >= next.down - 180 ? ':deal' : ':end');
     if (anim || drawn !== key) {
       paint(ctx, i, ms);
+      fallbackScreen.hidden = true;
       canvas.style.visibility = 'visible';
       drawn = anim ? null : key;
     }
@@ -142,7 +147,7 @@ export function mirrorPhone(canvas, makeReplay) {
       return;
     }
     // Use server time so a viewer's device clock can't advance the board.
-    const offset = sampledMs - now + latency / 2 - delay;
+    const offset = (data.serverMs ?? sampledMs) - now + latency / 2 - delay;
     if (anchor == null || Math.abs(anchor - offset) > 500) anchor = offset;
     else anchor += Math.max(-10, Math.min(10, offset - anchor));
     if (startMs > now + anchor) {
@@ -157,6 +162,76 @@ export function mirrorPhone(canvas, makeReplay) {
     status('Live · 7-second delay', true);
     draw(now);
   }
+  function unavailable() {
+    updateLead(null, 'Feed unavailable');
+    if (!active || paused) return;
+    anchor = drawn = null;
+    status('Disconnected · retrying');
+    el('phonePace').textContent = 'Pace unavailable';
+    fallbackScreen.hidden = false;
+  }
+
+  // One connection per visible page shares each published sample between
+  // the score, timeline and board. A stalled stream must lose its live label.
+  let source, watchdog, reconnect, latest, snapshot;
+  function closeStream() {
+    clearTimeout(watchdog);
+    clearTimeout(reconnect);
+    snapshot?.abort();
+    snapshot = null;
+    source?.close();
+    source = null;
+    latest = null;
+  }
+  function openStream() {
+    closeStream();
+    if (document.hidden || (active && paused)) return;
+    if (!navigator.onLine) return unavailable();
+    if (!window.EventSource) return fallback();
+    const stream = source = new EventSource(events);
+    function fallback() {
+      closeStream();
+      unavailable();
+      // Some in-app browsers buffer streaming responses. Try a single
+      // snapshot before reopening the stream.
+      const controller = snapshot = new AbortController();
+      const timeout = setTimeout(()=>controller.abort(),4000);
+      readFeed(controller.signal).then(d=>{
+        if (snapshot === controller && !document.hidden) deliver(d);
+      }).catch(()=>{}).finally(()=>clearTimeout(timeout));
+      reconnect = setTimeout(openStream, 9000);
+    }
+    function arm() {
+      clearTimeout(watchdog);
+      watchdog = setTimeout(fallback, 12000);
+    }
+    arm();
+    stream.onmessage = event => {
+      if (source !== stream) return;
+      try {
+        const data = JSON.parse(event.data);
+        if (data) { deliver(data); arm(); }
+        else unavailable();
+      } catch { fallback(); }
+    };
+    stream.onerror = () => { if (stream === source) fallback(); };
+  }
+  function deliver(data) {
+    if (!Number.isSafeInteger(data.sampledMs) || Math.abs(Date.now()-data.sampledMs)>90000 ||
+        !Number.isSafeInteger(data.serverMs) || Math.abs(data.serverMs-data.sampledMs)>14000)
+      throw Error('Stale relay reading');
+    latest = {data, received:performance.now()};
+    updateLead(data);
+    if (active && !paused) receive(data, performance.now(), 0);
+  }
+  if (events) {
+    openStream();
+    window.addEventListener('offline', () => { closeStream(); unavailable(); });
+    window.addEventListener('online', openStream);
+    window.addEventListener('pagehide', closeStream);
+    window.addEventListener('pageshow', () => { if (!source) openStream(); });
+  }
+
   async function poll(id) {
     const controller = new AbortController();
     pending = controller;
@@ -179,12 +254,17 @@ export function mirrorPhone(canvas, makeReplay) {
   function sync() {
     stop();
     button.textContent = paused ? 'Resume' : 'Pause';
+    if (events) {
+      if (document.hidden || (active && paused)) closeStream();
+      else if (!source) openStream();
+    }
     if (!active || document.hidden || paused) {
       if (active) status('Viewing paused');
       return;
     }
     status('Connecting…');
-    poll(serial);
+    if (!events) poll(serial);
+    else if (latest) receive(latest.data, latest.received, 0);
     raf = requestAnimationFrame(tick);
   }
   button.onclick = () => {
@@ -192,11 +272,12 @@ export function mirrorPhone(canvas, makeReplay) {
     sync();
   };
   document.addEventListener('visibilitychange', () => {
-    if (active) sync();
+    if (active || events) sync();
   });
   return (enabled) => {
     if (active === enabled) return;
     active = enabled;
+    fallbackScreen.hidden = !active;
     if (enabled) {
       previewRequest?.abort();
       canvas.style.visibility = 'hidden';

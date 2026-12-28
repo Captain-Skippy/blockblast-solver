@@ -16,7 +16,7 @@
     } catch { /* Storage can be disabled for offline files. */ }
   </script>
   <link rel="icon" href="./mark.svg">
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./styles.css?v=7">
 </head>
 <body>
   <header class="mast shell">
@@ -175,6 +175,10 @@
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
           </label>
         </div>
+        <a id="offlineScreen" hidden href="#home">
+          <img src="./media/days/1227.webp" width="405" height="900" alt="December 27 phone screenshot">
+          <span>Dec 27 screenshot · See the timeline ↗</span>
+        </a>
         <canvas id="matrix" data-feed="" data-screen="" width="1080" height="1440" role="img" aria-label="Game 51. Recorded moves and timing, with illustrative colors."></canvas>
         <div class="mirrorRow" hidden><span id="mirrorStamp">Connecting…</span><button id="mirrorPause" type="button">Pause</button></div>
         <figcaption class="transport">
@@ -401,7 +405,15 @@ for move in plan.moves:
   </main>
   <footer class="shell credit"><span>By <a href="https://github.com/Captain-Skippy" rel="noreferrer">CJ Horning</a></span>
     <a href="#home">Block Blast · Dec 27, 2026</a></footer>
-  <script src="./journey.js?v=6"></script>
-  <script type="module" src="./app.js?v=6"></script>
+  <script id="publicRelay">
+    if (location.origin === 'https://captain-skippy.github.io' && location.pathname.startsWith('/blockblast-solver/')) {
+      const relay = 'https://blockblast-live.cloudflare-calendar-filter.workers.dev';
+      Object.assign(document.getElementById('matrix').dataset, {
+        feed: relay + '/feed.json', screen: relay + '/current.png', events: relay + '/events'
+      });
+    }
+  </script>
+  <script src="./journey.js?v=7"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>

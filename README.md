@@ -22,13 +22,13 @@ Give the solver a screenshot or a text board. It returns the order and position 
 
 The homepage cycles through five short [highlights](docs/data/moments.json) at the recorded pace. Choose a clip to loop it, switch to 0.2× or step through its recorded placements. Open the [December 24 phone screenshot](https://captain-skippy.github.io/blockblast-solver/#score) and choose **Watch the next 54 moves** to follow the placements from that board. The replay uses the logged moves and timing. The opening colors match the screenshot and later colors are illustrative.
 
-An optional [read-only adapter](tools/mirror.py) takes a Game 51 controller log path and prints a filtered JSON snapshot. It reads only the last MiB. It sends no commands to a phone. To enable the homepage’s **Watch live** button in a private deployment, serve this output from an uncached same-origin HTTPS endpoint and set the replay canvas’s `data-feed` attribute to that relative URL. Keep the log outside the web root. The static distribution has no connection to a phone.
+### [Watch live](https://captain-skippy.github.io/blockblast-solver/#live)
 
-With the feed enabled, the headline and chart update together every 15 seconds. Dragging to an earlier date keeps that day selected. The graph follows the phone again when you select **Now**.
+The board redraws completed phone moves about seven seconds behind play. The colors are illustrative. The score comes from the phone’s crown, and the pace counts three-piece trays completed over the last minute. A separate screenshot updates about once a minute when the game screen passes the privacy checks. Its caption gives the capture time.
 
-The private preview can also display a recent, masked screenshot. The image caption gives its actual capture time. The screenshot can be older than the latest score. Setting `data-screen` to a same-origin path enables the image request while the latest point is visible. The endpoint must return a 1080 × 2400 PNG, `X-Screen-Time` in Unix seconds and `X-Screen-Score` from that image. Keep the capture service private and reject any screen you cannot verify as gameplay.
+The [read-only adapter](tools/mirror.py) filters the last MiB of a Game 51 log. An outbound publisher sends recent moves, scores and masked game screens to a relay. Viewers have no route to the phone. The headline and chart follow the same reading. Select an earlier day to stay there, then choose **Now** to follow again.
 
-The live view buffers about seven seconds of completed trays. It pairs the most recent successful on-screen score reading with a count of trays completed in the last minute. It shows a pause when moves stop and marks failed requests as disconnected. Colors are illustrative.
+Only the hosted project enables the public relay. The standalone build stays offline. For a private deployment, set the canvas’s `data-feed` to an uncached same-origin HTTPS path serving the adapter output. Keep the log outside the web root.
 
 ### The last decision of Game 50
 

@@ -371,6 +371,48 @@ async function checkLive(browser) {
   await page.close();
 }
 
+// The public route uses a browser event stream. Simulate its lifecycle
+// without opening any network connection to the real relay.
+async function checkStream(browser) {
+  const root = 'https://captain-skippy.github.io/blockblast-solver/';
+  const site = path.resolve(__dirname, '../docs');
+  const page = await browser.newPage({viewport:{width:393,height:640}, reducedMotion:'reduce'});
+  page.setDefaultTimeout(9000);
+  const now = (require('../docs/data/days.json').at(-1).t + 60) * 1000;
+  await page.clock.setFixedTime(now);
+  await page.addInitScript(() => {
+    window.EventSource = class {
+      constructor(url) { window.events = this; this.url = url; }
+      close() { this.closed = true; }
+    };
+  });
+  await page.route('**/*', r => {
+    const url = r.request().url();
+    if (!url.startsWith(root)) return r.abort();
+    return r.fulfill({path:path.join(site,url.slice(root.length).split('?')[0] || 'index.html')});
+  });
+  const send = () => page.evaluate(frame => window.events.onmessage({data:JSON.stringify(frame)}),{
+    sampledMs:now, serverMs:now, score:616000000000000, scoreMs:now, startMs:now-11000,
+    lastMs:now-500,trays:replay.slice(0,5),traysPerMinute:28
+  });
+  await page.goto(root+'#live');
+  await page.waitForFunction(() => window.events?.onmessage != null);
+  assert.ok(await page.evaluate(()=>window.events.url.endsWith('/events')));
+  await send();
+  await page.waitForSelector('#mirrorState.fresh');
+  await page.waitForSelector('#matrix');
+  await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
+  assert.ok(await page.evaluate(()=>window.events.closed));
+  assert.ok(await page.isVisible('#offlineScreen'));
+  assert.ok(!await page.isVisible('#matrix'));
+  assert.ok(!await page.isVisible('#mirrorState.fresh'));
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await send();
+  await page.waitForSelector('#matrix');
+  assert.ok(!await page.isVisible('#offlineScreen'));
+  await page.close();
+}
+
 async function main() {
   assert(process.argv[2], 'Pass the path to a file built by tools/standalone.py.');
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
@@ -381,6 +423,7 @@ async function main() {
       reducedMotion: 'reduce',
     });
     await checkLive(browser);
+    await checkStream(browser);
     await checkSharedClear(browser);
     await check(page);
     console.log('Project and Code navigation, legacy links, offline replays, solver, screenshots and chart passed.');

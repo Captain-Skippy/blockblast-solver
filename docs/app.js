@@ -1,4 +1,4 @@
-import { mirrorPhone } from './mirror.js';
+import { mirrorPhone } from './mirror.js?v=7';
 import { createReplay } from './replay.js';
 import { readScreenshotFile } from './vision.js';
 

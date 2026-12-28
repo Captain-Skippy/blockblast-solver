@@ -140,8 +140,10 @@
       const controller = new AbortController();
       const limit = setTimeout(()=>controller.abort(),12000);
       try {
-        const res = await fetch(endpoint, {mode:'same-origin',credentials:'omit',cache:'no-store',
-          headers:{'X-Phone-Screen':'refresh'},signal:controller.signal});
+        const local = new URL(endpoint, location.href).origin === location.origin;
+        const res = await fetch(endpoint, {mode:local?'same-origin':'cors',credentials:'omit',
+          referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',
+          headers:local?{'X-Phone-Screen':'refresh'}:{},signal:controller.signal});
         const t = Number(res.headers.get('X-Screen-Time'));
         const score = Number(res.headers.get('X-Screen-Score'));
         if (!res.ok || res.headers.get('Content-Type')!=='image/png' ||

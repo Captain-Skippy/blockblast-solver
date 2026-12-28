@@ -1835,3 +1835,9 @@ body:has(#capture[open]) {overflow:hidden}
   #watchLive {font-size:15px;padding:0 12px;gap:6px}
   #liveStamp {font-size:12px}
 }
+
+#offlineScreen {text-align:center;color:var(--h-ink-2);font-size:14px}
+#offlineScreen:not([hidden]) {display:block}
+#offlineScreen img {display:block;width:auto;max-width:100%;height:min(46svh,428px);object-fit:contain;margin:0 auto 10px;border-radius:14px}
+#home #offlineScreen:not([hidden]) + #matrix,
+#home .kinetic:has(#offlineScreen:not([hidden])) .replay-source {display:none}
