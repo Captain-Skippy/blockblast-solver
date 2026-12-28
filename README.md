@@ -1,6 +1,6 @@
 # Game 51 · Block Blast
 
-By [CJ Horning](https://github.com/Captain-Skippy)
+By [CJ Horning](https://github.com/Captain-Skippy) · [@cj_horning on X](https://x.com/cj_horning) · [Original post](https://x.com/cj_horning/status/2136709113262620964)
 
 My best Block Blast score by hand is **1.2 million**. Over 12 weeks, I had Claude and other agents reverse engineer how the game picks pieces and test better ways to play while a solver ran on my phone.
 

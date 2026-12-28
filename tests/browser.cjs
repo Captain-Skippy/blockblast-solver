@@ -59,6 +59,11 @@ async function check(page) {
   await page.click('.axis button:last-child');
   await page.click('.mast .check-link');
   const verifier = page.frameLocator('#verify');
+  for (const view of [page, verifier]) {
+    const links = await view.locator('.credit a').evaluateAll(els => els.map(el => el.href));
+    assert.ok(links.includes('https://x.com/cj_horning'));
+    assert.ok(links.includes('https://x.com/cj_horning/status/2136709113262620964'));
+  }
   await verifier.locator('#tamper:enabled').waitFor();
   await verifier.getByText('All three checks pass.',{exact:true}).waitFor({state:'attached'});
   await verifier.locator('#tamper').click();
@@ -345,6 +350,8 @@ async function checkLive(browser) {
   });
   await page.goto(root);
   await page.waitForSelector('#liveAction.ready');
+  assert.equal(await page.getAttribute('.run-links a','href'), 'https://x.com/cj_horning');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.waitForSelector('#dayScreen[data-day^="screen-"]');
   assert.equal(await page.innerText('#riseRead'),'Now · 616.00T');
   await page.click('#openScreen');

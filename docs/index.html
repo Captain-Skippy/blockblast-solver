@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>615.41 trillion in Block Blast</title>
+  <meta name="twitter:creator" content="@cj_horning">
   <meta name="description" content="My best Block Blast score by hand is 1.2 million. I spent months directing Claude and other AI agents to build a program that played one game for 47 days on my phone.">
   <meta property="og:title" content="47 days into one game of Block Blast">
   <meta property="og:description" content="My best by hand is 1.2 million. My solver reached 615.41 trillion. See a screenshot from each day and check the moves.">
@@ -16,7 +17,7 @@
     } catch { /* Storage can be disabled for offline files. */ }
   </script>
   <link rel="icon" href="./mark.svg">
-  <link rel="stylesheet" href="./styles.css?v=7">
+  <link rel="stylesheet" href="./styles.css?v=8">
 </head>
 <body>
   <header class="mast shell">
@@ -60,7 +61,10 @@
               </svg>
               <span>Live view</span>
             </a>
-            <span id="liveStamp">Connecting…</span>
+            <div class="run-links">
+              <a href="https://x.com/cj_horning" rel="noreferrer" target="_blank">@cj_horning on X ↗</a>
+              <span id="liveStamp">Connecting…</span>
+            </div>
           </div>
         </div>
         <figure class="phone-archive">
@@ -404,7 +408,8 @@ for move in plan.moves:
     </section>
   </main>
   <footer class="shell credit"><span>By <a href="https://github.com/Captain-Skippy" rel="noreferrer">CJ Horning</a></span>
-    <a href="#home">Block Blast · Dec 27, 2026</a></footer>
+    <a href="https://x.com/cj_horning" rel="noreferrer" target="_blank">@cj_horning on X ↗</a>
+    <a href="https://x.com/cj_horning/status/2136709113262620964" rel="noreferrer" target="_blank">Original post ↗</a></footer>
   <script id="publicRelay">
     if (location.origin === 'https://captain-skippy.github.io' && location.pathname.startsWith('/blockblast-solver/')) {
       const relay = 'https://blockblast-live.cloudflare-calendar-filter.workers.dev';

@@ -4,6 +4,8 @@ The [December 27 screenshot](docs/media/days/1227.png) reads **615,413,473,617,9
 
 ## Checking four hours of play
 
+The last board in this replay is the one in [my original post on X](https://x.com/cj_horning/status/2136709113262620964).
+
 Compare the phone at [11:25 PM on December 23](docs/media/start-520.png) and [3:26 AM on December 24](docs/media/game51-524T.png), Eastern time. The [browser check](https://captain-skippy.github.io/blockblast-solver/check.html) reads the occupied squares from both images. It applies 23,898 recorded placements, clears completed rows and columns simultaneously and compares the board with the log at the start of each of 7,966 deals. It finishes with 14,008 lines cleared and all 64 squares matching the second image.
 
 Try moving a piece to see where the boards diverge. The [Python test](tests/test_release.py) also checks the sequence independently. These checks establish that the moves connect the two boards. They cannot authenticate the screenshots, verify the points awarded or account for the rest of the run.
